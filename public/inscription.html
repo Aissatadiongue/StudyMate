@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription – StudyMate</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="flex min-h-screen items-center justify-center bg-primaire-clair px-4 py-10">
+    <main class="w-full max-w-lg">
+        <a href="/" class="mb-6 flex items-center justify-center gap-2 text-2xl font-bold text-primaire">
+            <!-- Toque de diplômé : logo de la maquette -->
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>
+            </svg>
+            StudyMate
+        </a>
+
+        <div class="carte p-8">
+            <h1 class="text-xl font-bold">Créer un compte</h1>
+            <p class="mb-6 text-sm text-slate-500">Rejoignez l'entraide entre étudiants.</p>
+
+            <form id="form-inscription" class="space-y-4" novalidate>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="prenom" class="etiquette">Prénom</label>
+                        <input id="prenom" name="prenom" class="champ" autocomplete="given-name" maxlength="50" required>
+                    </div>
+                    <div>
+                        <label for="nom" class="etiquette">Nom</label>
+                        <input id="nom" name="nom" class="champ" autocomplete="family-name" maxlength="50" required>
+                    </div>
+                </div>
+                <div>
+                    <label for="nomUtilisateur" class="etiquette">Nom d'utilisateur</label>
+                    <input id="nomUtilisateur" name="nomUtilisateur" class="champ" autocomplete="username"
+                           minlength="3" maxlength="30" pattern="[a-zA-Z0-9._\-]+" required>
+                    <p class="mt-1 text-xs text-slate-500">3 à 30 caractères : lettres, chiffres, point, tiret.</p>
+                </div>
+                <div>
+                    <label for="courriel" class="etiquette">Courriel</label>
+                    <input id="courriel" name="courriel" type="email" class="champ" autocomplete="email" required>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="motDePasse" class="etiquette">Mot de passe</label>
+                        <input id="motDePasse" name="motDePasse" type="password" class="champ" autocomplete="new-password"
+                               minlength="8" maxlength="72" required>
+                    </div>
+                    <div>
+                        <label for="confirmation" class="etiquette">Confirmer</label>
+                        <input id="confirmation" name="confirmation" type="password" class="champ" autocomplete="new-password" required>
+                    </div>
+                </div>
+                <p class="-mt-2 text-xs text-slate-500">Au moins 8 caractères.</p>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="etablissement" class="etiquette">Établissement</label>
+                        <input id="etablissement" name="etablissement" class="champ" value="UQAC" maxlength="100" required>
+                    </div>
+                    <div>
+                        <label for="niveauEtudes" class="etiquette">Niveau d'études</label>
+                        <select id="niveauEtudes" name="niveauEtudes" class="champ" required>
+                            <option>Baccalauréat</option>
+                            <option>Certificat</option>
+                            <option>Maîtrise</option>
+                            <option>Doctorat</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="departementId" class="etiquette">Département <span class="font-normal text-slate-400">(facultatif)</span></label>
+                    <select id="departementId" name="departementId" class="champ">
+                        <option value="">Choisir…</option>
+                    </select>
+                </div>
+
+                <p id="erreur" class="hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"></p>
+
+                <button type="submit" class="btn btn-primaire w-full">Créer mon compte</button>
+            </form>
+        </div>
+
+        <p class="mt-6 text-center text-sm text-slate-600">
+            Déjà inscrit ?
+            <a href="/connexion.html" class="font-medium text-primaire hover:underline">Se connecter</a>
+        </p>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+</body>
+</html>
