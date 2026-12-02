@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion – StudyMate</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="flex min-h-screen items-center justify-center bg-primaire-clair px-4 py-10">
+    <main class="w-full max-w-md">
+        <a href="/" class="mb-6 flex items-center justify-center gap-2 text-2xl font-bold text-primaire">
+            <!-- Toque de diplômé : logo de la maquette -->
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>
+            </svg>
+            StudyMate
+        </a>
+
+        <div class="carte p-8">
+            <h1 class="text-xl font-bold">Connexion</h1>
+            <p class="mb-6 text-sm text-slate-500">Content de vous revoir !</p>
+
+            <form id="form-connexion" class="space-y-4" novalidate>
+                <div>
+                    <label for="identifiant" class="etiquette">Courriel ou nom d'utilisateur</label>
+                    <input id="identifiant" name="identifiant" class="champ" autocomplete="username" required>
+                </div>
+                <div>
+                    <label for="motDePasse" class="etiquette">Mot de passe</label>
+                    <input id="motDePasse" name="motDePasse" type="password" class="champ" autocomplete="current-password" required>
+                </div>
+                <label class="flex items-center gap-2 text-sm text-slate-600">
+                    <input id="seSouvenir" name="seSouvenir" type="checkbox" class="accent-primaire">
+                    Se souvenir de moi (30 jours)
+                </label>
+
+                <p id="erreur" class="hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"></p>
+
+                <button type="submit" class="btn btn-primaire w-full">Se connecter</button>
+            </form>
+        </div>
+
+        <p class="mt-6 text-center text-sm text-slate-600">
+            Pas encore de compte ?
+            <a href="/inscription.html" class="font-medium text-primaire hover:underline">S'inscrire</a>
+        </p>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+</body>
+</html>

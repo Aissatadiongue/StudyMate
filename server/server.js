@@ -53,7 +53,7 @@ app.get('/api/sante', (req, res) => res.json({ statut: 'ok' }));
 
 // Routes des fonctionnalités : décommentez chaque ligne quand le fichier
 // de la route correspondante est codé (un fichier vide ferait planter le serveur)
-// app.use('/api/auth', require('./routes/auth'));
+app.use('/api/auth', require('./routes/auth'));
 // app.use('/api/utilisateurs', require('./routes/utilisateurs'));
 // app.use('/api/cours', require('./routes/cours'));
 // app.use('/api/ressources', require('./routes/ressources'));
