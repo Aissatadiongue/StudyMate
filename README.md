@@ -78,11 +78,11 @@ docs/                    documentation (schéma de la base, plan de travail)
 
 ## Ajouter une fonctionnalité
 
-1. Créer une branche : `git checkout -b feature/nom-de-la-fonctionnalite`
+1. Récupérer la dernière version : `git pull`
 2. Coder la route dans `server/routes/` (elle doit exporter un `express.Router()`).
 3. Dans `server/server.js`, décommenter la ligne `app.use('/api/...', require('./routes/...'))` correspondante.
 4. Coder la page dans `public/` et son JavaScript dans `public/js/`.
-5. Ouvrir une pull request sur GitHub : l'autre membre relit avant la fusion dans `main`.
+5. Tester (`npm run dev`), puis `git add`, `git commit` et `git push` sur `main`.
 
 ## Sécurité
 
@@ -92,6 +92,7 @@ docs/                    documentation (schéma de la base, plan de travail)
 
 ## Travailler à deux
 
-- Une branche par fonctionnalité, fusionnée par pull request après relecture.
-- Faire `git pull` avant de commencer à travailler.
+- Depuis décembre 2026, chacun pousse directement sur `main` après avoir testé ; l'autre membre relit les changements après coup (onglet *Commits* de GitHub).
+  Au début du projet (tâches 4, 5 et 7), chaque fonctionnalité passait par une branche et une pull request ; nous avons simplifié pour gagner du temps en fin de session.
+- Faire `git pull` avant de commencer à travailler, et des petits commits fréquents pour limiter les conflits.
 - Vous partagez la même base Supabase : prévenir l'autre avant de modifier `schema.sql`.
