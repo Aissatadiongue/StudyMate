@@ -60,7 +60,12 @@ function afficherEntete() {
     utilisateurConnecte
         .then(moi => {
             if (!moi) return;   // redirection vers la connexion en cours
-            initiales.textContent = (moi.prenom[0] + moi.nom[0]).toUpperCase();
+            if (moi.photo) {
+                initiales.style.backgroundImage = `url("${encodeURI(moi.photo)}")`;
+                initiales.classList.add('bg-cover', 'bg-center');
+            } else {
+                initiales.textContent = (moi.prenom[0] + moi.nom[0]).toUpperCase();
+            }
             nom.textContent = moi.prenom;
         })
         .catch(() => { /* erreur réseau : en-tête sans nom */ });

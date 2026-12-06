@@ -11,6 +11,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
 const connexionRequise = require('../middlewares/auth');
+const { urlPublique } = require('../supabase');
 
 const router = express.Router();
 
@@ -190,7 +191,9 @@ router.get('/moi', connexionRequise, async (req, res) => {
         req.session.destroy(() => res.status(401).json({ erreur: 'Vous devez être connecté' }));
         return;
     }
-    res.json(rows[0]);
+    const moi = rows[0];
+    moi.photo = moi.photo ? urlPublique('photos', moi.photo) : null;   // chemin du stockage -> adresse de l'image
+    res.json(moi);
 });
 
 module.exports = router;

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Étudiants – StudyMate</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="page-connectee">
+    <header id="entete"></header>
+    <nav id="menu-lateral"></nav>
+
+    <main class="contenu">
+        <h1 class="text-2xl font-bold">Étudiants</h1>
+        <p class="mb-6 text-sm text-slate-500">Trouvez des étudiants qui suivent les mêmes cours ou partagent vos intérêts.</p>
+
+        <form id="form-recherche" class="carte mb-6 grid gap-3 md:grid-cols-[2fr_1fr_1fr_1fr]" role="search">
+            <div>
+                <label for="nom" class="sr-only">Nom</label>
+                <input id="nom" name="nom" class="champ" placeholder="Rechercher un étudiant par nom…" maxlength="100">
+            </div>
+            <div>
+                <label for="departement" class="sr-only">Département</label>
+                <select id="departement" name="departement" class="champ">
+                    <option value="">Tous les départements</option>
+                </select>
+            </div>
+            <div>
+                <label for="niveau" class="sr-only">Niveau d'études</label>
+                <select id="niveau" name="niveau" class="champ">
+                    <option value="">Tous les niveaux</option>
+                    <option>Baccalauréat</option>
+                    <option>Certificat</option>
+                    <option>Maîtrise</option>
+                    <option>Doctorat</option>
+                </select>
+            </div>
+            <div>
+                <label for="programme" class="sr-only">Programme</label>
+                <input id="programme" name="programme" class="champ" placeholder="Programme" maxlength="100">
+            </div>
+        </form>
+
+        <p id="nombre" class="mb-3 text-sm text-slate-500" aria-live="polite"></p>
+        <div id="resultats" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"></div>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script src="/js/etudiants.js"></script>
+</body>
+</html>

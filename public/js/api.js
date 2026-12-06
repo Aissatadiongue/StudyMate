@@ -11,6 +11,12 @@
 // Pages accessibles sans être connecté : pas de redirection sur une erreur 401
 const PAGES_PUBLIQUES = ['/', '/index.html', '/connexion.html', '/inscription.html', '/mot-de-passe-oublie.html'];
 
+// Rend un texte sûr avant de l'insérer dans du HTML (innerHTML) :
+// un nom comme « <script>… » s'affiche tel quel au lieu de s'exécuter.
+function echapper(texte) {
+    return String(texte ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
 async function api(chemin, options = {}) {
     const estFormulaire = options.body instanceof FormData;
 
