@@ -11,8 +11,33 @@
     <nav id="menu-lateral"></nav>
 
     <main class="contenu">
-        <h1 class="text-2xl font-bold">Entraide</h1>
-        <p class="text-sm text-slate-500">Posez vos questions et échangez avec d'autres étudiants.</p>
+        <!-- Écran 4 de la maquette -->
+        <div class="mb-4 flex flex-wrap items-start gap-4">
+            <div>
+                <h1 class="text-2xl font-bold">Entraide</h1>
+                <p class="text-sm text-slate-500">Posez vos questions et échangez avec d'autres étudiants.</p>
+            </div>
+            <a href="/nouvelle-discussion.html" class="btn btn-primaire ml-auto">+ Nouvelle discussion</a>
+        </div>
+
+        <!-- Onglets par catégorie (remplis par entraide.js) -->
+        <div id="onglets" class="mb-4 flex gap-1 overflow-x-auto border-b border-slate-200" role="tablist" aria-label="Catégories"></div>
+
+        <form id="filtres" class="mb-4 grid gap-3 sm:grid-cols-[2fr_1fr]" role="search">
+            <div>
+                <label for="recherche" class="sr-only">Rechercher une discussion</label>
+                <input id="recherche" name="recherche" type="search" class="champ" placeholder="Rechercher une discussion…" maxlength="100">
+            </div>
+            <div>
+                <label for="cours" class="sr-only">Cours</label>
+                <select id="cours" name="cours" class="champ">
+                    <option value="">Tous les cours</option>
+                </select>
+            </div>
+        </form>
+
+        <p id="nombre" class="mb-2 text-sm text-slate-500" aria-live="polite"></p>
+        <ul id="liste" class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white"></ul>
     </main>
 
     <script src="/js/api.js"></script>

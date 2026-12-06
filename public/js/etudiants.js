@@ -7,20 +7,11 @@ const form = document.getElementById('form-recherche');
 const zoneResultats = document.getElementById('resultats');
 const zoneNombre = document.getElementById('nombre');
 
-// Photo si elle existe, sinon les initiales (textes échappés : voir echapper() dans api.js)
-function avatar(personne) {
-    if (personne.photo) {
-        return `<div class="h-12 w-12 shrink-0 rounded-full bg-cover bg-center" style="background-image:url('${encodeURI(personne.photo).replace(/'/g, '%27')}')"></div>`;
-    }
-    const initiales = echapper((personne.prenom[0] + personne.nom[0]).toUpperCase());
-    return `<div class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primaire text-sm font-semibold text-white">${initiales}</div>`;
-}
-
 function carte(personne) {
     const details = [personne.programme, personne.niveauEtudes, personne.annee].filter(Boolean).map(echapper).join(' · ');
     return `
         <a href="/profil.html?id=${encodeURIComponent(personne.id)}" class="carte flex items-center gap-3 transition hover:border-primaire">
-            ${avatar(personne)}
+            ${avatar(personne, 'h-12 w-12 text-sm')}
             <div class="min-w-0">
                 <p class="flex items-center gap-2 truncate font-medium">
                     ${echapper(personne.prenom)} ${echapper(personne.nom)}

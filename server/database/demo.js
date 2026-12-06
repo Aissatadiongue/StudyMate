@@ -1,7 +1,7 @@
 // =============================================================
-// StudyMate – étudiants fictifs pour la démonstration et les tests
-// npm run db:demo : ajoute une dizaine d'étudiants (relançable sans créer
-// de doublons) pour que la recherche d'étudiants ait du contenu.
+// StudyMate – données fictives pour la démonstration et les tests
+// npm run db:demo : ajoute une dizaine d'étudiants et quelques discussions
+// (relançable sans créer de doublons) pour que les pages aient du contenu.
 // =============================================================
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
@@ -90,7 +90,55 @@ async function creerEtudiantsDemo(pool) {
     return ajoutes;
 }
 
-module.exports = { creerEtudiantsDemo };
+// Discussions fictives (écran 4 de la maquette) : [auteur, cours, catégorie, titre, message, résolue, réponses]
+// Chaque réponse : [auteur, texte, acceptée]
+const DISCUSSIONS = [
+    ['aminata.sow', 'Programmation C++', 'question', 'Je n\'arrive pas à comprendre les boucles imbriquées',
+        'Bonjour, je n\'arrive pas à comprendre comment fonctionnent les boucles imbriquées. Quelqu\'un peut m\'expliquer avec un exemple simple ? Merci !', true,
+        [['lucas.gagnon', 'Une boucle imbriquée est une boucle placée à l\'intérieur d\'une autre. Pour chaque tour de la boucle extérieure, la boucle intérieure s\'exécute en entier.', true],
+         ['mamadou.ba', 'Imagine une horloge : l\'aiguille des heures avance d\'un cran seulement quand celle des minutes a fait un tour complet.', false]]],
+    ['moussa.diallo', 'Bases de données', 'question', 'Problème avec une requête SQL (jointure)',
+        'Ma requête avec un JOIN me renvoie des lignes en double. J\'ai deux tables : etudiants et inscriptions. Une idée de ce qui cloche ?', false,
+        [['aminata.sow', 'Vérifie la condition ON : si elle ne relie pas les bonnes colonnes, tu obtiens des combinaisons en trop.', false]]],
+    ['fatou.ndiaye', null, 'groupe_etude', 'Groupe de révision pour l\'examen final',
+        'On organise un groupe de révision à la bibliothèque jeudi à 14 h. Tout le monde est bienvenu !', false,
+        [['ibrahima.fall', 'Je viens avec plaisir !', false], ['chloe.tremblay', 'Moi aussi, je peux aider en statistiques.', false]]],
+    ['lucas.gagnon', 'Conception Web', 'conseil', 'Conseils pour réussir en conception Web',
+        'Mes trois conseils : pratiquez un peu chaque jour, lisez la documentation MDN, et validez votre HTML avec le validateur du W3C.', false,
+        [['moussa.diallo', 'Merci, MDN m\'a beaucoup aidé aussi.', false]]]
+];
+
+/* npm run db:demo : ajoute aussi les discussions fictives (une seule fois) */
+async function creerDiscussionsDemo(pool) {
+    const { rows } = await pool.query(
+        `SELECT count(*)::int AS n FROM discussions d JOIN utilisateurs u ON u.id = d.auteur_id
+         WHERE u.courriel LIKE '%@demo.studymate.local'`
+    );
+    if (rows[0].n > 0) return 0;   // déjà créées
+
+    const idDe = async nomUtilisateur =>
+        (await pool.query('SELECT id FROM utilisateurs WHERE lower(nom_utilisateur) = $1', [nomUtilisateur])).rows[0]?.id;
+    let ajoutees = 0;
+    for (const [i, [auteur, cours, categorie, titre, contenu, resolue, reponses]] of DISCUSSIONS.entries()) {
+        const coursId = cours ? (await pool.query('SELECT id FROM cours WHERE nom = $1', [cours])).rows[0]?.id : null;
+        const { rows: cree } = await pool.query(
+            `INSERT INTO discussions (titre, contenu, categorie, cours_id, auteur_id, resolue, date_creation)
+             VALUES ($1, $2, $3, $4, $5, $6, now() - ($7 || ' hours')::interval) RETURNING id`,
+            [titre, contenu, categorie, coursId ?? null, await idDe(auteur), resolue, String(2 + i * 9)]
+        );
+        for (const [j, [auteurReponse, texte, acceptee]] of reponses.entries()) {
+            await pool.query(
+                `INSERT INTO reponses (contenu, discussion_id, auteur_id, acceptee, date_creation)
+                 VALUES ($1, $2, $3, $4, now() - ($5 || ' minutes')::interval)`,
+                [texte, cree[0].id, await idDe(auteurReponse), acceptee, String(90 - j * 20 + i * 5)]
+            );
+        }
+        ajoutees++;
+    }
+    return ajoutees;
+}
+
+module.exports = { creerEtudiantsDemo, creerDiscussionsDemo };
 
 // Lancé directement (npm run db:demo) : création des étudiants fictifs
 if (require.main === module) {
@@ -98,6 +146,8 @@ if (require.main === module) {
     const { pool } = require('../db');
     creerEtudiantsDemo(pool)
         .then(n => console.log(`${n} étudiant(s) fictif(s) ajouté(s) (${ETUDIANTS.length - n} déjà présent(s))`))
+        .then(() => creerDiscussionsDemo(pool))
+        .then(n => console.log(n ? `${n} discussion(s) fictive(s) ajoutée(s)` : 'Discussions fictives déjà présentes'))
         .catch(err => {
             console.error('Échec :', err.message);
             process.exitCode = 1;

@@ -30,7 +30,7 @@ const LIENS_MENU = [
     { href: '/accueil.html', texte: 'Accueil', icone: 'accueil' },
     { href: '/cours.html', texte: 'Mes cours', icone: 'cours' },
     { href: '/ressources.html', texte: 'Ressources', icone: 'ressources' },
-    { href: '/entraide.html', texte: 'Entraide', icone: 'entraide' },
+    { href: '/entraide.html', texte: 'Entraide', icone: 'entraide', aussi: ['/discussion.html', '/nouvelle-discussion.html'] },
     { href: '/etudiants.html', texte: 'Étudiants', icone: 'etudiants' },
     { href: '/favoris.html', texte: 'Favoris', icone: 'favoris' },
     { href: '/publier.html', texte: 'Publier', icone: 'publier' },
@@ -43,9 +43,11 @@ function afficherMenu() {
     const menu = document.getElementById('menu-lateral');
     if (!menu) return; // page sans menu (pages publiques)
 
-    // Une icône devant chaque lien ; le lien de la page actuelle est en violet (classe « actif »)
+    // Une icône devant chaque lien ; le lien de la page actuelle est en violet (classe « actif »).
+    // « aussi » : pages qui dépendent de ce lien (une discussion fait partie de l'Entraide)
+    const estActif = lien => location.pathname === lien.href || (lien.aussi || []).includes(location.pathname);
     menu.innerHTML = LIENS_MENU
-        .map(lien => `<a href="${lien.href}"${location.pathname === lien.href ? ' class="actif" aria-current="page"' : ''}>`
+        .map(lien => `<a href="${lien.href}"${estActif(lien) ? ' class="actif" aria-current="page"' : ''}>`
             + `${icone(lien.icone)}<span>${lien.texte}</span></a>`)
         .join('')
         + `<a href="/connexion.html" id="lien-deconnexion">${icone('deconnexion')}<span>Déconnexion</span></a>`;

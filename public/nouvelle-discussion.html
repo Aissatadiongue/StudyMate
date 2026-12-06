@@ -11,11 +11,48 @@
     <nav id="menu-lateral"></nav>
 
     <main class="contenu">
+        <nav class="mb-2 text-xs text-slate-500" aria-label="Fil d'Ariane">
+            <a href="/entraide.html" class="hover:text-primaire">Entraide</a> › Nouvelle discussion
+        </nav>
         <h1 class="text-2xl font-bold">Nouvelle discussion</h1>
-        <p class="text-sm text-slate-500">Posez votre question à la communauté.</p>
+        <p class="mb-6 text-sm text-slate-500">Posez votre question à la communauté.</p>
+
+        <form id="form-discussion" class="carte max-w-2xl space-y-4 p-6" novalidate>
+            <div>
+                <label for="titre" class="etiquette">Titre</label>
+                <input id="titre" name="titre" class="champ" minlength="5" maxlength="150" required
+                       placeholder="ex. Je n'arrive pas à comprendre les jointures SQL">
+                <p class="mt-1 text-xs text-slate-500">Résumez votre question en une phrase.</p>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="categorie" class="etiquette">Catégorie</label>
+                    <select id="categorie" name="categorie" class="champ" required></select>
+                </div>
+                <div>
+                    <label for="cours" class="etiquette">Cours <span class="font-normal text-slate-400">(facultatif)</span></label>
+                    <select id="cours" name="cours" class="champ">
+                        <option value="">Aucun cours en particulier</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label for="contenu" class="etiquette">Votre message</label>
+                <textarea id="contenu" name="contenu" class="champ" rows="7" minlength="10" maxlength="5000" required
+                          placeholder="Expliquez ce que vous avez essayé et où vous bloquez."></textarea>
+            </div>
+
+            <p id="erreur" class="hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"></p>
+
+            <div class="flex gap-3">
+                <button type="submit" class="btn btn-primaire">Publier la discussion</button>
+                <a href="/entraide.html" class="btn btn-secondaire">Annuler</a>
+            </div>
+        </form>
     </main>
 
     <script src="/js/api.js"></script>
     <script src="/js/layout.js"></script>
+    <script src="/js/nouvelle-discussion.js"></script>
 </body>
 </html>
