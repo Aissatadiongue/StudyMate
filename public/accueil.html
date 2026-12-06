@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StudyMate – Accueil</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.3.2/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-primaire-clair min-h-screen flex">
+
+    <!-- Menu latéral -->
+    <nav id="menu-lateral" class="hidden md:flex flex-col w-64 bg-white border-r border-slate-200 p-6 space-y-4 text-primaire text-base font-medium">
+        <!-- Le menu sera rempli dynamiquement par ton script afficherMenu() -->
+    </nav>
+
+    <!-- Zone principale -->
+    <div class="flex flex-col flex-1 min-h-screen">
+        <!-- En-tête -->
+        <header id="entete" class="bg-white border-b border-slate-200 h-14 flex items-center px-6">
+            <!-- Contenu ajouté dynamiquement par afficherEntete() -->
+        </header>
+
+        <!-- Contenu d’accueil -->
+        <main class="p-6 flex-grow overflow-auto">
+            <h1 class="text-2xl font-bold mb-4 text-primaire">Bienvenue sur StudyMate !</h1>
+            <p class="mb-6 text-slate-700 max-w-prose">
+                Voici votre tableau de bord personnel.  
+                Retrouvez vos cours, ressources et activités récentes directement ici.
+            </p>
+
+            <!-- Section Mes cours dynamique -->
+            <section class="mb-8">
+                <h2 class="text-xl font-semibold mb-2">Mes cours</h2>
+                <div id="liste-cours">
+                    <p>Chargement en cours...</p>
+                </div>
+            </section>
+
+            <!-- Section Notifications dynamique -->
+            <section class="mb-8">
+                <h2 class="text-xl font-semibold mb-2">Notifications</h2>
+                <div id="liste-notifications">
+                    <p>Chargement en cours...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Tes scripts -->
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>  <!-- Contient afficherMenu() et afficherEntete() -->
+    <script src="/js/accueil.js"></script> <!-- Script pour charger les données dynamiques -->
+    <script>
+        // Affiche le menu et l’en-tête dynamiquement selon utilisateur connecté
+        afficherMenu();
+        afficherEntete();
+    </script>
+</body>
+</html>

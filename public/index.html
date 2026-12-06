@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StudyMate – Accueil</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.3.2/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-primaire-clair min-h-screen flex flex-col">
+
+    <!-- En-tête simple -->
+    <header class="bg-primaire p-4 flex items-center justify-between">
+        <a href="/" class="flex items-center text-white font-bold text-xl gap-2">
+            <!-- Logo touque diplômé -->
+            <svg class="h-7 w-7 stroke-white" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M22 10 12 5 2 10l10 5 10-5Z"/>
+                <path d="M6 12v5c3 2 9 2 12 0v-5"/>
+            </svg>
+            StudyMate
+        </a>
+
+        <nav class="space-x-6 text-white font-semibold">
+            <a href="/connexion.html" class="hover:underline">Connexion</a>
+            <a href="/inscription.html" class="hover:underline">Inscription</a>
+        </nav>
+    </header>
+
+    <!-- Contenu principal centré -->
+    <main class="flex-grow flex flex-col justify-center items-center px-6 text-center max-w-xl mx-auto">
+        <h1 class="text-4xl font-extrabold text-primaire mb-4">Bienvenue sur StudyMate</h1>
+        <p class="text-lg text-slate-700 mb-8">
+            Votre plateforme d'entraide universitaire.  
+            Partagez vos ressources, posez vos questions et trouvez des compagnons d’études.
+        </p>
+        <div class="flex gap-6">
+            <a href="/connexion.html" class="btn btn-primaire px-6 py-3 rounded-md font-semibold bg-primaire hover:bg-primaire-dark text-white shadow-md transition">
+                Se connecter
+            </a>
+            <a href="/inscription.html" class="btn px-6 py-3 rounded-md font-semibold border-2 border-primaire text-primaire hover:bg-primaire hover:text-white transition">
+                Créer un compte
+            </a>
+        </div>
+    </main>
+
+    <!-- Pied de page simple -->
+    <footer class="bg-primaire p-4 text-center text-white text-sm">
+        &copy; 2026 StudyMate – Tous droits réservés
+    </footer>
+
+</body>
+</html>
