@@ -14,10 +14,10 @@
         <h1 class="text-2xl font-bold">Étudiants</h1>
         <p class="mb-6 text-sm text-slate-500">Trouvez des étudiants qui suivent les mêmes cours ou partagent vos intérêts.</p>
 
-        <form id="form-recherche" class="carte mb-6 grid gap-3 md:grid-cols-[2fr_1fr_1fr_1fr]" role="search">
+        <form id="form-recherche" class="carte mb-6 grid gap-3 md:grid-cols-2 xl:grid-cols-[2fr_1.3fr_1fr_1fr]" role="search">
             <div>
-                <label for="nom" class="sr-only">Nom</label>
-                <input id="nom" name="nom" class="champ" placeholder="Rechercher un étudiant par nom…" maxlength="100">
+                <label for="nom" class="sr-only">Nom, intérêt ou compétence</label>
+                <input id="nom" name="nom" type="search" class="champ" placeholder="Nom, intérêt ou compétence (ex. IA, Python)…" maxlength="100">
             </div>
             <div>
                 <label for="departement" class="sr-only">Département</label>

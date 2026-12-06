@@ -23,11 +23,11 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
     nom               TEXT   NOT NULL,
     prenom            TEXT   NOT NULL,
     nom_utilisateur   TEXT   NOT NULL,              -- ex : "kaderdiop" (connexion possible avec)
-    courriel          TEXT   NOT NULL,
+    courriel          TEXT,                         -- facultatif à l'inscription
     mot_de_passe      TEXT,                         -- hash bcrypt ; NULL si compte Google
     google_id         TEXT   UNIQUE,                -- "Continuer avec Google"
-    etablissement     TEXT   NOT NULL,              -- ex : "UQAC"
-    niveau_etudes     TEXT   NOT NULL,              -- ex : "Baccalauréat", "Maîtrise"
+    etablissement     TEXT,                         -- ex : "UQAC" (complété dans le profil)
+    niveau_etudes     TEXT,                         -- ex : "Baccalauréat", "Maîtrise" (complété dans le profil)
     departement_id    BIGINT REFERENCES departements(id) ON DELETE SET NULL,
     programme         TEXT,                         -- ex : "Informatique"
     specialite        TEXT,                         -- ex : "Science des données"
@@ -220,3 +220,12 @@ ALTER TABLE favoris_ressources     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE favoris_discussions    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE notifications          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sessions               ENABLE ROW LEVEL SECURITY;
+
+-- -------------------------------------------------------------
+-- Mise à jour de décembre 2026 : inscription courte
+-- (prénom, nom, nom d'utilisateur et mot de passe suffisent ;
+-- le reste se complète dans le profil). Sans effet si déjà appliquée.
+-- -------------------------------------------------------------
+ALTER TABLE utilisateurs ALTER COLUMN courriel      DROP NOT NULL;
+ALTER TABLE utilisateurs ALTER COLUMN etablissement DROP NOT NULL;
+ALTER TABLE utilisateurs ALTER COLUMN niveau_etudes DROP NOT NULL;

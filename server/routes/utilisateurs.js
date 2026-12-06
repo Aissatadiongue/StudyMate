@@ -1,7 +1,8 @@
 // =============================================================
 // /api/utilisateurs – Profils et recherche d'étudiants (tâche 7)
 //
-//   GET  /            rechercher (?nom=&departement=&programme=&niveau=)
+//   GET  /            rechercher (?nom=&departement=&programme=&niveau=) ; « nom » cherche
+//                     aussi dans les intérêts et les compétences (« IA », « Python »…)
 //   GET  /:id         profil d'un étudiant + intérêts et compétences ("moi" = le sien)
 //   PUT  /moi         modifier son profil
 //   POST /moi/photo   changer sa photo de profil
@@ -106,10 +107,16 @@ router.get('/', async (req, res) => {
 
     const nom = typeof req.query.nom === 'string' ? req.query.nom.trim().slice(0, 100) : '';
     if (nom) {
-        // Le même motif sert trois fois : « Kader Diop », « Diop Kader » ou le nom d'utilisateur
-        valeurs.push(motif(nom));
-        const n = '$' + valeurs.length;
-        conditions.push(`(u.prenom || ' ' || u.nom ILIKE ${n} OR u.nom || ' ' || u.prenom ILIKE ${n} OR u.nom_utilisateur ILIKE ${n})`);
+        // Recherche au DÉBUT des mots : « ia » trouve l'intérêt « IA » mais pas « Diallo ».
+        // Cherche dans « Kader Diop », « Diop Kader », le nom d'utilisateur, les intérêts et compétences.
+        const echappe = nom.replace(/[\\%_]/g, c => '\\' + c);
+        valeurs.push(echappe + '%', '% ' + echappe + '%');
+        const debut = '$' + (valeurs.length - 1);   // le texte commence par la recherche
+        const mot = '$' + valeurs.length;           // un mot du texte commence par la recherche
+        conditions.push(`(u.prenom || ' ' || u.nom ILIKE ${debut} OR u.nom || ' ' || u.prenom ILIKE ${debut}
+            OR u.prenom || ' ' || u.nom ILIKE ${mot} OR u.nom_utilisateur ILIKE ${debut}
+            OR EXISTS (SELECT 1 FROM utilisateur_etiquettes e WHERE e.utilisateur_id = u.id
+                       AND (e.libelle ILIKE ${debut} OR e.libelle ILIKE ${mot})))`);
     }
     const departement = Number(req.query.departement);
     if (Number.isInteger(departement) && departement > 0) {
@@ -132,7 +139,17 @@ router.get('/', async (req, res) => {
          LIMIT ${MAX_RESULTATS}`,
         valeurs
     );
-    res.json(rows.map(ligne => versProfil(ligne, ligne.id === String(req.session.utilisateurId))));
+
+    // Intérêts de chaque étudiant trouvé (affichés sur les cartes), en une seule requête
+    const { rows: tags } = await db.query(
+        `SELECT utilisateur_id, libelle FROM utilisateur_etiquettes
+         WHERE type = 'interet' AND utilisateur_id = ANY($1) ORDER BY libelle`,
+        [rows.map(ligne => ligne.id)]
+    );
+    res.json(rows.map(ligne => ({
+        ...versProfil(ligne, ligne.id === String(req.session.utilisateurId)),
+        interets: tags.filter(t => t.utilisateur_id === ligne.id).map(t => t.libelle)
+    })));
 });
 
 /* ---------- GET /:id : un profil ("moi" = le sien) ---------- */
@@ -171,8 +188,8 @@ router.put('/moi', async (req, res) => {
     const nom = texteOptionnel(corps.nom, 50, 'Nom');
     const etablissement = texteOptionnel(corps.etablissement, 100, 'Établissement');
     const niveauEtudes = texteOptionnel(corps.niveauEtudes, 50, 'Niveau d\'études');
-    if (!prenom || !nom || !etablissement || !niveauEtudes) {
-        throw erreurClient('Prénom, nom, établissement et niveau d\'études sont obligatoires');
+    if (!prenom || !nom) {
+        throw erreurClient('Le prénom et le nom sont obligatoires');
     }
     const programme = texteOptionnel(corps.programme, 100, 'Programme');
     const specialite = texteOptionnel(corps.specialite, 100, 'Spécialité');

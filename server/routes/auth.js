@@ -2,7 +2,8 @@
 // /api/auth – Inscription, connexion, déconnexion (tâche 5)
 //
 //   GET  /departements   liste des départements (formulaire d'inscription)
-//   POST /inscription    créer un compte (mot de passe haché avec bcryptjs)
+//   POST /inscription    créer un compte : prénom, nom, nom d'utilisateur et mot de passe
+//                        suffisent (mot de passe haché avec bcryptjs)
 //   POST /connexion      courriel OU nom d'utilisateur + mot de passe
 //   POST /deconnexion    détruire la session
 //   GET  /moi            utilisateur connecté (pour l'en-tête)
@@ -88,9 +89,10 @@ router.post('/inscription', async (req, res) => {
     const niveauEtudes = texte(corps.niveauEtudes);
     const departementId = corps.departementId ? Number(corps.departementId) : null;
 
-    // Vérifications côté serveur : celles de la page peuvent être contournées
-    if (!prenom || !nom || !etablissement || !niveauEtudes) {
-        return res.status(400).json({ erreur: 'Tous les champs obligatoires doivent être remplis' });
+    // Vérifications côté serveur : celles de la page peuvent être contournées.
+    // Courriel, établissement, niveau et département sont facultatifs (complétés dans le profil).
+    if (!prenom || !nom) {
+        return res.status(400).json({ erreur: 'Le prénom et le nom sont obligatoires' });
     }
     if (prenom.length > 50 || nom.length > 50 || etablissement.length > 100 || niveauEtudes.length > 50) {
         return res.status(400).json({ erreur: 'Un des champs est trop long' });
@@ -98,11 +100,11 @@ router.post('/inscription', async (req, res) => {
     if (!NOM_UTILISATEUR_VALIDE.test(nomUtilisateur)) {
         return res.status(400).json({ erreur: 'Nom d\'utilisateur : 3 à 30 caractères (lettres, chiffres, . _ -)' });
     }
-    if (!COURRIEL_VALIDE.test(courriel) || courriel.length > 254) {
+    if (courriel && (!COURRIEL_VALIDE.test(courriel) || courriel.length > 254)) {
         return res.status(400).json({ erreur: 'Adresse courriel invalide' });
     }
-    if (motDePasse.length < 8 || motDePasse.length > 72) {   // bcrypt ne lit que 72 octets
-        return res.status(400).json({ erreur: 'Le mot de passe doit contenir entre 8 et 72 caractères' });
+    if (motDePasse.length < 4 || motDePasse.length > 72) {   // bcrypt ne lit que 72 octets
+        return res.status(400).json({ erreur: 'Le mot de passe doit contenir entre 4 et 72 caractères' });
     }
     if (departementId !== null && !Number.isInteger(departementId)) {
         return res.status(400).json({ erreur: 'Département invalide' });
@@ -117,7 +119,7 @@ router.post('/inscription', async (req, res) => {
                                        etablissement, niveau_etudes, departement_id, derniere_activite)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now())
              RETURNING ${CHAMPS_PUBLICS}`,
-            [prenom, nom, nomUtilisateur, courriel, hash, etablissement, niveauEtudes, departementId]
+            [prenom, nom, nomUtilisateur, courriel || null, hash, etablissement || null, niveauEtudes || null, departementId]
         );
         utilisateur = rows[0];
     } catch (erreur) {

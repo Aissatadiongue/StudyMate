@@ -56,15 +56,8 @@ if (formConnexion) {
 }
 
 /* ---------- Inscription ---------- */
+// Prénom, nom, nom d'utilisateur et mot de passe suffisent ; le reste se complète dans le profil
 if (formInscription) {
-    // Liste des départements
-    api('/auth/departements')
-        .then(departements => {
-            const liste = formInscription.departementId;
-            departements.forEach(dep => liste.add(new Option(dep.nom, dep.id)));
-        })
-        .catch(() => { /* la liste reste vide : le champ est facultatif */ });
-
     formInscription.addEventListener('submit', async event => {
         event.preventDefault();
         afficherErreur('');
@@ -73,14 +66,9 @@ if (formInscription) {
         // Vérifications rapides (le serveur refait toutes les vérifications)
         if (!f.checkValidity()) {
             const invalide = f.querySelector(':invalid');
-            const nomChamp = f.querySelector(`label[for="${invalide.id}"]`)?.textContent.trim() || 'Un champ';
+            const nomChamp = f.querySelector(`label[for="${invalide.id}"]`)?.childNodes[0].textContent.trim() || 'Un champ';
             afficherErreur(`${nomChamp} : ${invalide.validationMessage}`);
             invalide.focus();
-            return;
-        }
-        if (f.motDePasse.value !== f.confirmation.value) {
-            afficherErreur('Les deux mots de passe ne sont pas identiques.');
-            f.confirmation.focus();
             return;
         }
 
@@ -92,13 +80,11 @@ if (formInscription) {
                     prenom: f.prenom.value,
                     nom: f.nom.value,
                     nomUtilisateur: f.nomUtilisateur.value,
-                    courriel: f.courriel.value,
                     motDePasse: f.motDePasse.value,
-                    etablissement: f.etablissement.value,
-                    niveauEtudes: f.niveauEtudes.value,
-                    departementId: f.departementId.value || null
+                    courriel: f.courriel.value
                 }
             });
+            // Le compte est créé ET la session ouverte : on entre directement dans le site
             window.location.href = PAGE_APRES_CONNEXION;
         } catch (erreur) {
             afficherErreur(erreur.message);

@@ -27,8 +27,9 @@ function carte(personne) {
                     ${personne.enLigne ? '<span class="h-2 w-2 rounded-full bg-emerald-500" title="En ligne"></span>' : ''}
                     ${personne.estMoi ? '<span class="badge">Vous</span>' : ''}
                 </p>
-                <p class="truncate text-sm text-slate-500">${details || echapper(personne.etablissement)}</p>
+                <p class="truncate text-sm text-slate-500">${details || echapper(personne.etablissement) || 'Profil à compléter'}</p>
                 ${personne.departement ? `<p class="truncate text-xs text-slate-400">${echapper(personne.departement.nom)}</p>` : ''}
+                ${personne.interets?.length ? `<p class="mt-1 flex flex-wrap gap-1">${personne.interets.slice(0, 3).map(i => `<span class="badge">${echapper(i)}</span>`).join('')}</p>` : ''}
             </div>
         </a>`;
 }

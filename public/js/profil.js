@@ -87,8 +87,8 @@ async function ouvrirEdition() {
     const p = profil;
     form.prenom.value = p.prenom;
     form.nom.value = p.nom;
-    form.etablissement.value = p.etablissement;
-    form.niveauEtudes.value = p.niveauEtudes;
+    form.etablissement.value = p.etablissement || '';
+    form.niveauEtudes.value = p.niveauEtudes || '';
     form.programme.value = p.programme || '';
     form.specialite.value = p.specialite || '';
     form.annee.value = p.annee || '';
@@ -116,7 +116,7 @@ form.addEventListener('submit', async event => {
     event.preventDefault();
     erreurEdition('');
     if (!form.checkValidity()) {
-        erreurEdition('Prénom, nom, établissement et niveau d\'études sont obligatoires.');
+        erreurEdition('Le prénom et le nom sont obligatoires.');
         return;
     }
     const bouton = form.querySelector('button[type="submit"]');

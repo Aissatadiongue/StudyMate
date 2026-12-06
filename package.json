@@ -9,7 +9,8 @@
     "build:css": "tailwindcss -i styles/app.css -o public/css/style.css --minify",
     "watch:css": "tailwindcss -i styles/app.css -o public/css/style.css --watch",
     "build": "npm run build:css",
-    "db:init": "node server/database/init.js"
+    "db:init": "node server/database/init.js",
+    "db:demo": "node server/database/demo.js"
   },
   "keywords": [],
   "author": "",
