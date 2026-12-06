@@ -1,6 +1,6 @@
 // =============================================================
 // StudyMate – données fictives pour la démonstration et les tests
-// npm run db:demo : ajoute une dizaine d'étudiants et quelques discussions
+// npm run db:demo : ajoute une dizaine d'étudiants, quelques discussions et ressources
 // (relançable sans créer de doublons) pour que les pages aient du contenu.
 // =============================================================
 const crypto = require('crypto');
@@ -138,7 +138,51 @@ async function creerDiscussionsDemo(pool) {
     return ajoutees;
 }
 
-module.exports = { creerEtudiantsDemo, creerDiscussionsDemo };
+// Ressources fictives : les 3 exemples de la première version d'Aissata, avec un vrai
+// petit fichier texte à télécharger, et un lien. [auteur, cours, type, titre, description, fichier ou lien]
+const RESSOURCES = [
+    ['lucas.gagnon', 'Conception Web', 'resume', 'Résumé HTML et CSS', 'Résumé des notions principales du cours.',
+        { nom: 'resume-html-css.txt', texte: 'Résumé HTML et CSS\n\nHTML : la structure de la page (titres, paragraphes, liens, formulaires).\nCSS : la présentation (couleurs, marges, mise en page avec flexbox et grid).\n' }],
+    ['mamadou.ba', 'Réseaux et sécurité', 'notes', 'Introduction aux réseaux', 'Notes concernant les réseaux informatiques.',
+        { nom: 'introduction-reseaux.txt', texte: 'Introduction aux réseaux\n\nModèle OSI en 7 couches, TCP/IP, adresses IP et masques de sous-réseau.\n' }],
+    ['moussa.diallo', 'Bases de données', 'exercices', 'Exercices SQL', 'Série d\'exercices sur les requêtes SQL.',
+        { nom: 'exercices-sql.txt', texte: 'Exercices SQL\n\n1. Lister les étudiants inscrits à un cours.\n2. Compter les inscriptions par cours (GROUP BY).\n3. Écrire une jointure entre etudiants et inscriptions.\n' }],
+    ['lucas.gagnon', 'Conception Web', 'lien', 'Documentation MDN', 'La référence pour HTML, CSS et JavaScript.',
+        { lien: 'https://developer.mozilla.org/fr/' }]
+];
+
+/* npm run db:demo : ajoute aussi les ressources fictives (une seule fois).
+   Les fichiers vont dans le bucket « ressources » de Supabase Storage. */
+async function creerRessourcesDemo(pool) {
+    const { rows } = await pool.query(
+        `SELECT count(*)::int AS n FROM ressources r JOIN utilisateurs u ON u.id = r.auteur_id
+         WHERE u.courriel LIKE '%@demo.studymate.local'`
+    );
+    if (rows[0].n > 0) return 0;   // déjà créées
+
+    const { televerser } = require('../supabase');
+    let ajoutees = 0;
+    for (const [i, [auteur, cours, type, titre, description, contenu]] of RESSOURCES.entries()) {
+        const auteurId = (await pool.query('SELECT id FROM utilisateurs WHERE lower(nom_utilisateur) = $1', [auteur])).rows[0]?.id;
+        const coursId = (await pool.query('SELECT id FROM cours WHERE nom = $1', [cours])).rows[0]?.id;
+        let fichier = null;
+        let taille = null;
+        if (contenu.texte) {
+            const buffer = Buffer.from(contenu.texte, 'utf8');
+            fichier = await televerser('ressources', { originalname: contenu.nom, buffer, mimetype: 'text/plain; charset=utf-8' });
+            taille = buffer.length;
+        }
+        await pool.query(
+            `INSERT INTO ressources (titre, description, type, fichier, format, taille, lien, cours_id, auteur_id, date_publication)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now() - ($10 || ' hours')::interval)`,
+            [titre, description, type, fichier, fichier ? 'TXT' : null, taille, contenu.lien || null, coursId, auteurId, String(5 + i * 14)]
+        );
+        ajoutees++;
+    }
+    return ajoutees;
+}
+
+module.exports = { creerEtudiantsDemo, creerDiscussionsDemo, creerRessourcesDemo };
 
 // Lancé directement (npm run db:demo) : création des étudiants fictifs
 if (require.main === module) {
@@ -148,6 +192,8 @@ if (require.main === module) {
         .then(n => console.log(`${n} étudiant(s) fictif(s) ajouté(s) (${ETUDIANTS.length - n} déjà présent(s))`))
         .then(() => creerDiscussionsDemo(pool))
         .then(n => console.log(n ? `${n} discussion(s) fictive(s) ajoutée(s)` : 'Discussions fictives déjà présentes'))
+        .then(() => creerRessourcesDemo(pool))
+        .then(n => console.log(n ? `${n} ressource(s) fictive(s) ajoutée(s)` : 'Ressources fictives déjà présentes'))
         .catch(err => {
             console.error('Échec :', err.message);
             process.exitCode = 1;

@@ -2,55 +2,53 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>StudyMate – Ressources</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ressources – StudyMate</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
+<body class="page-connectee">
+    <header id="entete"></header>
+    <nav id="menu-lateral"></nav>
 
-<body class="flex min-h-screen bg-primaire-clair">
-    <nav id="menu-lateral"
-         class="hidden w-64 flex-col gap-2 bg-white p-6 md:flex">
-    </nav>
-
-    <div class="flex min-h-screen flex-1 flex-col">
-        <header id="entete"
-                class="flex h-16 items-center border-b bg-white px-6">
-        </header>
-
-        <main class="flex-1 p-6">
-            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 class="text-2xl font-bold text-primaire">Ressources</h1>
-                    <p class="text-slate-600">
-                        Consulte les ressources partagées par les étudiants.
-                    </p>
-                </div>
-
-                <a href="/publier.html"
-                   class="rounded-lg bg-primaire px-4 py-2 font-semibold text-white hover:bg-primaire-fonce">
-                    Publier une ressource
-                </a>
+    <main class="contenu">
+        <!-- Écran 3 de la maquette -->
+        <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold">Ressources</h1>
+                <p class="text-sm text-slate-500">Consultez les notes, exercices et résumés partagés par les étudiants.</p>
             </div>
+            <a id="lien-publier" href="/publier.html" class="btn btn-primaire">+ Publier une ressource</a>
+        </div>
 
-            <div class="mb-6 flex flex-wrap gap-3">
-                <input id="recherche-ressource"
-                       type="search"
-                       placeholder="Rechercher une ressource..."
-                       class="champ flex-1">
-
-                <select id="filtre-cours" class="champ">
+        <form id="filtres" class="carte mb-6 grid gap-3 md:grid-cols-2 xl:grid-cols-[2fr_1.3fr_1fr_1fr]" role="search">
+            <div>
+                <label for="recherche-ressource" class="sr-only">Rechercher une ressource</label>
+                <input id="recherche-ressource" name="recherche" type="search" class="champ" placeholder="Rechercher une ressource…" maxlength="100">
+            </div>
+            <div>
+                <label for="filtre-cours" class="sr-only">Cours</label>
+                <select id="filtre-cours" name="cours" class="champ">
                     <option value="">Tous les cours</option>
-                    <option value="Programmation Web">Programmation Web</option>
-                    <option value="Réseaux">Réseaux</option>
-                    <option value="Base de données">Base de données</option>
                 </select>
             </div>
+            <div>
+                <label for="filtre-type" class="sr-only">Type</label>
+                <select id="filtre-type" name="type" class="champ">
+                    <option value="">Tous les types</option>
+                </select>
+            </div>
+            <div>
+                <label for="tri" class="sr-only">Trier par</label>
+                <select id="tri" name="tri" class="champ">
+                    <option value="recent">Plus récentes</option>
+                    <option value="populaire">Plus aimées</option>
+                </select>
+            </div>
+        </form>
 
-            <p id="message-ressource" class="mb-4 hidden text-slate-500"></p>
-            <div id="liste-ressources"
-                 class="grid gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
-        </main>
-    </div>
+        <p id="message-ressource" class="mb-4 text-sm text-slate-500" aria-live="polite"></p>
+        <div id="liste-ressources" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+    </main>
 
     <script src="/js/api.js"></script>
     <script src="/js/layout.js"></script>

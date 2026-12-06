@@ -11,8 +11,53 @@
     <nav id="menu-lateral"></nav>
 
     <main class="contenu">
+        <nav class="mb-2 text-xs text-slate-500" aria-label="Fil d'Ariane">
+            <a href="/ressources.html" class="hover:text-primaire">Ressources</a> › Publier
+        </nav>
         <h1 class="text-2xl font-bold">Publier une ressource</h1>
-        <p class="text-sm text-slate-500">Partagez vos notes, exercices ou résumés avec les autres étudiants.</p>
+        <p class="mb-6 text-sm text-slate-500">Partagez vos notes, exercices ou résumés avec les autres étudiants.</p>
+
+        <form id="form-publier" class="carte max-w-2xl space-y-4 p-6" novalidate>
+            <div>
+                <label for="titre" class="etiquette">Titre</label>
+                <input id="titre" name="titre" class="champ" minlength="3" maxlength="150" required placeholder="ex. Résumé : introduction aux bases de données">
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="cours" class="etiquette">Cours</label>
+                    <select id="cours" name="coursId" class="champ" required>
+                        <option value="">Choisir un cours…</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="type" class="etiquette">Type</label>
+                    <select id="type" name="type" class="champ" required></select>
+                </div>
+            </div>
+            <div>
+                <label for="description" class="etiquette">Description <span class="font-normal text-slate-400">(facultatif)</span></label>
+                <textarea id="description" name="description" class="champ" rows="3" maxlength="1000" placeholder="Ce que contient la ressource, à quoi elle sert…"></textarea>
+            </div>
+
+            <!-- Fichier, ou adresse web si le type est « Lien » -->
+            <div id="zone-fichier">
+                <label for="fichier" class="etiquette">Fichier</label>
+                <input id="fichier" name="fichier" type="file" class="champ file:mr-3 file:rounded-md file:border-0 file:bg-primaire-clair file:px-3 file:py-1 file:text-primaire"
+                       accept=".pdf,.zip,.doc,.docx,.ppt,.pptx,.txt">
+                <p class="mt-1 text-xs text-slate-500">PDF, Word, PowerPoint, ZIP ou texte — 10 Mo maximum.</p>
+            </div>
+            <div id="zone-lien" class="hidden">
+                <label for="lien" class="etiquette">Adresse du lien</label>
+                <input id="lien" name="lien" type="url" class="champ" maxlength="500" placeholder="https://…">
+            </div>
+
+            <p id="erreur" class="hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"></p>
+
+            <div class="flex gap-3">
+                <button type="submit" class="btn btn-primaire">Publier</button>
+                <a href="/ressources.html" class="btn btn-secondaire">Annuler</a>
+            </div>
+        </form>
     </main>
 
     <script src="/js/api.js"></script>
