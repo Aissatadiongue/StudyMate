@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyMate – Plateforme d'entraide académique</title>
+    <meta name="description" content="Partagez des ressources de cours, posez vos questions et trouvez des étudiants qui suivent les mêmes cours que vous.">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-white">
+    <!-- En-tête (écran 1 de la maquette) -->
+    <header class="border-b border-slate-100 bg-white">
+        <div class="mx-auto flex max-w-6xl items-center gap-6 px-4 py-4">
+            <a href="/" class="flex items-center gap-2 text-xl font-bold text-primaire">
+                <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>
+                </svg>
+                StudyMate
+            </a>
+            <nav class="ml-auto hidden items-center gap-6 text-sm text-slate-600 md:flex" aria-label="Navigation principale">
+                <a href="/" class="hover:text-primaire">Accueil</a>
+                <a href="#a-propos" class="hover:text-primaire">À propos</a>
+                <a href="#fonctionnalites" class="hover:text-primaire">Fonctionnalités</a>
+            </nav>
+            <div class="ml-auto flex gap-2 md:ml-0">
+                <a href="/connexion.html" class="btn border border-primaire text-primaire hover:bg-primaire-clair">Connexion</a>
+                <a href="/inscription.html" class="btn btn-primaire">S'inscrire</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Bannière violette -->
+        <section class="bg-gradient-to-br from-indigo-950 via-primaire-fonce to-primaire pb-32 text-white">
+            <div class="mx-auto max-w-6xl px-4 pt-16">
+                <h1 class="max-w-xl text-4xl leading-tight font-extrabold md:text-5xl">Étudiez, partagez, progressez ensemble.</h1>
+                <p class="mt-4 text-lg text-indigo-100">La plateforme d'entraide académique pour tous les étudiants.</p>
+
+                <!-- Recherche : mène à la connexion tant que l'on n'est pas connecté -->
+                <form action="/connexion.html" class="mt-8 flex max-w-md rounded-lg bg-white p-1 shadow-lg" role="search">
+                    <label for="recherche" class="sr-only">Rechercher</label>
+                    <input id="recherche" type="search" class="w-full rounded-md px-3 py-2 text-sm text-slate-900 focus:outline-none"
+                           placeholder="Rechercher un cours, une ressource, une discussion…">
+                    <button type="submit" class="btn btn-primaire px-3" aria-label="Rechercher">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="mt-6 flex gap-3">
+                    <a href="/inscription.html" class="btn bg-white text-primaire hover:bg-primaire-clair">S'inscrire</a>
+                    <a href="/connexion.html" class="btn border border-white/60 text-white hover:bg-white/10">Se connecter</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Les 4 fonctionnalités, en cartes qui chevauchent la bannière -->
+        <section id="fonctionnalites" class="mx-auto -mt-20 max-w-6xl scroll-mt-6 px-4">
+            <h2 class="sr-only">Fonctionnalités</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <article class="carte p-6 shadow-lg">
+                    <span class="grid h-11 w-11 place-items-center rounded-full bg-primaire-clair text-primaire">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/>
+                        </svg>
+                    </span>
+                    <h3 class="mt-4 font-semibold">Ressources académiques</h3>
+                    <p class="mt-1 text-sm text-slate-500">Partagez et consultez des notes, exercices et résumés.</p>
+                </article>
+                <article class="carte p-6 shadow-lg">
+                    <span class="grid h-11 w-11 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </span>
+                    <h3 class="mt-4 font-semibold">Entraide et discussions</h3>
+                    <p class="mt-1 text-sm text-slate-500">Posez vos questions et obtenez l'aide des autres étudiants.</p>
+                </article>
+                <article class="carte p-6 shadow-lg">
+                    <span class="grid h-11 w-11 place-items-center rounded-full bg-amber-50 text-amber-500">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+                        </svg>
+                    </span>
+                    <h3 class="mt-4 font-semibold">Assistant IA</h3>
+                    <p class="mt-1 text-sm text-slate-500">Une première explication immédiate, sans la solution toute faite.</p>
+                </article>
+                <article class="carte p-6 shadow-lg">
+                    <span class="grid h-11 w-11 place-items-center rounded-full bg-sky-50 text-sky-600">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </span>
+                    <h3 class="mt-4 font-semibold">Trouvez des étudiants</h3>
+                    <p class="mt-1 text-sm text-slate-500">Rejoignez ceux qui suivent les mêmes cours que vous.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- À propos -->
+        <section id="a-propos" class="mx-auto max-w-3xl scroll-mt-6 px-4 py-20 text-center">
+            <h2 class="text-2xl font-bold">À propos de StudyMate</h2>
+            <p class="mt-4 text-slate-600">
+                Aujourd'hui, l'entraide entre étudiants est dispersée entre courriels et groupes de messagerie.
+                StudyMate la réunit au même endroit : ressources classées par cours, questions et réponses,
+                et un annuaire pour trouver les étudiants de vos cours.
+            </p>
+            <a href="/inscription.html" class="btn btn-primaire mt-8">Créer mon compte gratuitement</a>
+        </section>
+    </main>
+
+    <footer class="border-t border-slate-100 py-6 text-center text-sm text-slate-500">
+        StudyMate · Projet de Kader Diop et Aissata Diongue · UQAC 2026
+    </footer>
+</body>
+</html>

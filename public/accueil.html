@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accueil – StudyMate</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="page-connectee">
+    <header id="entete"></header>
+    <nav id="menu-lateral"></nav>
+
+    <main class="contenu">
+        <!-- Bandeau de bienvenue (écran 2 de la maquette) -->
+        <section class="flex flex-wrap items-center gap-4 rounded-xl bg-gradient-to-r from-primaire-clair to-indigo-100 p-6">
+            <div>
+                <h1 class="text-2xl font-bold">Bonjour <span id="prenom"></span> 👋</h1>
+                <p class="text-sm text-slate-600">Voici un aperçu de votre activité sur StudyMate.</p>
+            </div>
+            <a href="/publier.html" class="btn btn-primaire ml-auto">+ Publier une ressource</a>
+        </section>
+
+        <!-- Compteurs, ressources et discussions récentes : tableau de bord (tâche 10) -->
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script src="/js/accueil.js"></script>
+</body>
+</html>
