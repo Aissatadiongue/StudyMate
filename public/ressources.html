@@ -2,18 +2,55 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ressources – StudyMate</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StudyMate – Ressources</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
-<body class="page-connectee">
-    <header id="entete"></header>
-    <nav id="menu-lateral"></nav>
 
-    <main class="contenu">
-        <h1 class="text-2xl font-bold">Ressources</h1>
-        <p class="text-sm text-slate-500">Notes, exercices, résumés et plus encore.</p>
-    </main>
+<body class="flex min-h-screen bg-primaire-clair">
+    <nav id="menu-lateral"
+         class="hidden w-64 flex-col gap-2 bg-white p-6 md:flex">
+    </nav>
+
+    <div class="flex min-h-screen flex-1 flex-col">
+        <header id="entete"
+                class="flex h-16 items-center border-b bg-white px-6">
+        </header>
+
+        <main class="flex-1 p-6">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-primaire">Ressources</h1>
+                    <p class="text-slate-600">
+                        Consulte les ressources partagées par les étudiants.
+                    </p>
+                </div>
+
+                <a href="/publier.html"
+                   class="rounded-lg bg-primaire px-4 py-2 font-semibold text-white hover:bg-primaire-fonce">
+                    Publier une ressource
+                </a>
+            </div>
+
+            <div class="mb-6 flex flex-wrap gap-3">
+                <input id="recherche-ressource"
+                       type="search"
+                       placeholder="Rechercher une ressource..."
+                       class="champ flex-1">
+
+                <select id="filtre-cours" class="champ">
+                    <option value="">Tous les cours</option>
+                    <option value="Programmation Web">Programmation Web</option>
+                    <option value="Réseaux">Réseaux</option>
+                    <option value="Base de données">Base de données</option>
+                </select>
+            </div>
+
+            <p id="message-ressource" class="mb-4 hidden text-slate-500"></p>
+            <div id="liste-ressources"
+                 class="grid gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+        </main>
+    </div>
 
     <script src="/js/api.js"></script>
     <script src="/js/layout.js"></script>
