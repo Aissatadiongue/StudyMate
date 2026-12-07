@@ -92,9 +92,12 @@ formFiltres.addEventListener('submit', event => {
 });
 
 // Cours et catégories, puis première liste
+// entraide.html?cours=2 (lien de « Mes cours ») : le cours est déjà choisi
 api('/discussions/options')
     .then(({ cours, categories }) => {
         cours.forEach(c => formFiltres.cours.add(new Option(c.nom, c.id)));
+        const coursDemande = new URLSearchParams(location.search).get('cours');
+        if (coursDemande) formFiltres.cours.value = coursDemande;
         afficherOnglets(categories);
     })
     .catch(() => afficherOnglets([]))

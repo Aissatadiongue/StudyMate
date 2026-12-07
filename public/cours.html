@@ -1,42 +1,36 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>StudyMate – Mes cours</title>
-  <link rel="stylesheet" href="/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes cours – StudyMate</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
-<body class="flex min-h-screen bg-primaire-clair">
+<body class="page-connectee">
+    <header id="entete"></header>
+    <nav id="menu-lateral"></nav>
 
-  <nav id="menu-lateral"
-       class="hidden w-64 flex-col gap-2 bg-white p-6 md:flex"></nav>
+    <main class="contenu">
+        <h1 class="text-2xl font-bold">Mes cours</h1>
+        <p class="mb-6 text-sm text-slate-500">Retrouvez les cours que vous suivez et découvrez-en de nouveaux.</p>
 
-  <div class="flex min-h-screen flex-1 flex-col">
-    <header id="entete"
-            class="flex h-16 items-center border-b bg-white px-6"></header>
+        <!-- Onglets : les cours suivis ou tous les cours -->
+        <div class="mb-4 flex gap-1 border-b border-slate-200" role="tablist" aria-label="Cours">
+            <button type="button" role="tab" data-onglet="suivis" class="onglet-cours whitespace-nowrap border-b-2 px-3 py-2 text-sm">Mes cours</button>
+            <button type="button" role="tab" data-onglet="tous" class="onglet-cours whitespace-nowrap border-b-2 px-3 py-2 text-sm">Tous les cours</button>
+        </div>
 
-    <main class="flex-1 p-6">
-      <div class="mb-6">
-        <h1 class="text-2xl font-bold text-primaire">Mes cours</h1>
-        <p class="text-slate-600">
-          Consulte les cours auxquels tu es inscrit.
-        </p>
-      </div>
+        <form id="filtres" class="mb-6 max-w-md" role="search">
+            <label for="recherche-cours" class="sr-only">Rechercher un cours</label>
+            <input id="recherche-cours" name="recherche" type="search" class="champ" placeholder="Rechercher un cours…" maxlength="100">
+        </form>
 
-      <input id="recherche-cours"
-             type="search"
-             placeholder="Rechercher un cours..."
-             class="champ mb-6 w-full max-w-md">
-
-      <p id="message-cours" class="hidden mb-4 text-slate-500"></p>
-
-      <div id="liste-cours"
-           class="grid gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+        <p id="message-cours" class="mb-4 text-sm text-slate-500" aria-live="polite"></p>
+        <div id="liste-cours" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
     </main>
-  </div>
 
-  <script src="/js/api.js"></script>
-  <script src="/js/layout.js"></script>
-  <script src="/js/cours.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script src="/js/cours.js"></script>
 </body>
 </html>
