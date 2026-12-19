@@ -1,6 +1,6 @@
 // =============================================================
-// StudyMate – page d'une discussion : question, réponses, « J'aime »
-// et réponse acceptée (tâche 9). Adresse : discussion.html?id=12
+// StudyMate – page d'une discussion : question, réponses, « J'aime »,
+// « Suivre » et réponse acceptée (tâche 9). Adresse : discussion.html?id=12
 // =============================================================
 
 const idDiscussion = new URLSearchParams(location.search).get('id');
@@ -20,6 +20,13 @@ function afficherLike() {
     $('nb-likes').textContent = discussion.nbLikes;
     $('btn-like').setAttribute('aria-pressed', discussion.jaime);
     $('btn-like').classList.toggle('text-primaire', discussion.jaime);
+}
+
+function afficherSuivi() {
+    $('texte-suivre').textContent = discussion.suivie ? 'Suivie' : 'Suivre';
+    $('btn-suivre').setAttribute('aria-pressed', discussion.suivie);
+    $('btn-suivre').classList.toggle('text-primaire', discussion.suivie);
+    $('btn-suivre').classList.toggle('border-primaire', discussion.suivie);
 }
 
 function carteReponse(r) {
@@ -57,6 +64,7 @@ function afficher() {
     $('info-auteur').textContent = infoAuteur(d.auteur) ? ' · ' + infoAuteur(d.auteur) : '';
     $('contenu').textContent = d.contenu;   // textContent : le texte n'est jamais lu comme du HTML
     afficherLike();
+    afficherSuivi();
 
     $('nb-reponses').textContent = d.reponses.length;
     $('reponses').innerHTML = d.reponses.length
@@ -96,6 +104,17 @@ $('btn-like').addEventListener('click', async () => {
         const { jaime, nbLikes } = await api(`/discussions/${encodeURIComponent(discussion.id)}/like`, { method: 'POST' });
         Object.assign(discussion, { jaime, nbLikes });
         afficherLike();
+    } catch (erreur) {
+        alert(erreur.message);
+    }
+});
+
+/* ---------- Suivre ---------- */
+$('btn-suivre').addEventListener('click', async () => {
+    try {
+        const { suivie } = await api(`/discussions/${encodeURIComponent(discussion.id)}/suivre`, { method: 'POST' });
+        discussion.suivie = suivie;
+        afficherSuivi();
     } catch (erreur) {
         alert(erreur.message);
     }

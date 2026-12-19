@@ -7,6 +7,7 @@
 //   GET  /:id                     détail + réponses
 //   POST /:id/reponses            répondre
 //   POST /:id/like                aimer / ne plus aimer
+//   POST /:id/suivre              suivre / ne plus suivre (être notifié des nouvelles réponses)
 //   PUT  /:id/reponses/:rid/acceptee   accepter une réponse (auteur de la discussion
 //                                      seulement) : la discussion devient « résolue »
 //
@@ -59,6 +60,15 @@ function auteur(ligne) {
         niveauEtudes: ligne.auteur_niveau,
         annee: ligne.auteur_annee
     };
+}
+
+// Abonne un étudiant à une discussion (sans erreur s'il la suit déjà)
+function suivre(utilisateurId, discussionId) {
+    return db.query(
+        `INSERT INTO discussion_abonnements (utilisateur_id, discussion_id) VALUES ($1, $2)
+         ON CONFLICT DO NOTHING`,
+        [utilisateurId, discussionId]
+    );
 }
 
 // Colonnes de l'auteur, pour une table jointe sous l'alias « a »
@@ -141,6 +151,8 @@ router.post('/', async (req, res) => {
              VALUES ($1, $2, $3, $4, $5) RETURNING id`,
             [titre, contenu, categorie, coursId, req.session.utilisateurId]
         );
+        // L'auteur suit automatiquement sa propre discussion
+        await suivre(req.session.utilisateurId, rows[0].id);
         res.status(201).json({ id: rows[0].id });
     } catch (erreur) {
         if (erreur.code === '23503') throw erreurClient('Cours invalide');   // cours inexistant
@@ -157,7 +169,8 @@ router.get('/:id', async (req, res) => {
         `SELECT d.id, d.titre, d.contenu, d.categorie, d.resolue, d.date_creation,
                 c.id AS cours_id, c.nom AS cours_nom, ${COLONNES_AUTEUR},
                 (SELECT count(*)::int FROM discussion_likes l WHERE l.discussion_id = d.id) AS nb_likes,
-                EXISTS (SELECT 1 FROM discussion_likes l WHERE l.discussion_id = d.id AND l.utilisateur_id = $2) AS jaime
+                EXISTS (SELECT 1 FROM discussion_likes l WHERE l.discussion_id = d.id AND l.utilisateur_id = $2) AS jaime,
+                EXISTS (SELECT 1 FROM discussion_abonnements s WHERE s.discussion_id = d.id AND s.utilisateur_id = $2) AS suivie
          FROM discussions d
          JOIN utilisateurs a ON a.id = d.auteur_id
          LEFT JOIN cours c ON c.id = d.cours_id
@@ -187,6 +200,7 @@ router.get('/:id', async (req, res) => {
         dateCreation: d.date_creation,
         nbLikes: d.nb_likes,
         jaime: d.jaime,
+        suivie: d.suivie,
         estAuteur: String(d.auteur_id) === String(moi),
         reponses: reponses.map(r => ({
             id: r.id,
@@ -208,6 +222,8 @@ router.post('/:id/reponses', async (req, res) => {
             'INSERT INTO reponses (contenu, discussion_id, auteur_id) VALUES ($1, $2, $3) RETURNING id',
             [contenu, id, req.session.utilisateurId]
         );
+        // Celui qui répond suit la discussion, pour voir la suite
+        await suivre(req.session.utilisateurId, id);
         res.status(201).json({ id: rows[0].id });
     } catch (erreur) {
         if (erreur.code === '23503') throw erreurClient('Discussion introuvable', 404);
@@ -231,6 +247,23 @@ router.post('/:id/like', async (req, res) => {
     }
     const { rows } = await db.query('SELECT count(*)::int AS n FROM discussion_likes WHERE discussion_id = $1', [id]);
     res.json({ jaime: retire.rowCount === 0, nbLikes: rows[0].n });
+});
+
+/* ---------- POST /:id/suivre : suivre / ne plus suivre ---------- */
+router.post('/:id/suivre', async (req, res) => {
+    const id = idValide(req.params.id);
+    const moi = req.session.utilisateurId;
+    // Même principe que « J'aime » : on retire l'abonnement, sinon on l'ajoute
+    const retire = await db.query('DELETE FROM discussion_abonnements WHERE utilisateur_id = $1 AND discussion_id = $2', [moi, id]);
+    if (retire.rowCount === 0) {
+        try {
+            await suivre(moi, id);
+        } catch (erreur) {
+            if (erreur.code === '23503') throw erreurClient('Discussion introuvable', 404);
+            throw erreur;
+        }
+    }
+    res.json({ suivie: retire.rowCount === 0 });
 });
 
 /* ---------- PUT /:id/reponses/:rid/acceptee : accepter une réponse ---------- */
