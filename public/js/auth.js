@@ -8,6 +8,11 @@ const PAGE_APRES_CONNEXION = '/accueil.html';
 const formConnexion = document.getElementById('form-connexion');
 const formInscription = document.getElementById('form-inscription');
 const zoneErreur = document.getElementById('erreur');
+const formMotDePasseOublie =
+    document.getElementById('form-mot-de-passe-oublie');
+const zoneConfirmation =
+    document.getElementById('confirmation');
+
 
 function afficherErreur(message) {
     zoneErreur.textContent = message;
@@ -21,10 +26,13 @@ function patienter(form, enCours) {
     bouton.classList.toggle('opacity-60', enCours);
 }
 
-// Déjà connecté ? Inutile de rester sur ces pages
-api('/auth/moi')
-    .then(() => window.location.replace(PAGE_APRES_CONNEXION))
-    .catch(() => { /* pas connecté : on reste sur la page */ });
+// Déjà connecté ? Redirection uniquement depuis Connexion ou Inscription
+if (formConnexion || formInscription) {
+    api('/auth/moi')
+        .then(() => window.location.replace(PAGE_APRES_CONNEXION))
+        .catch(() => { /* pas connecté : on reste sur la page */ });
+}
+
 
 /* ---------- Connexion ---------- */
 if (formConnexion) {
@@ -92,3 +100,42 @@ if (formInscription) {
         }
     });
 }
+/* ---------- Mot de passe oublié ---------- */
+if (formMotDePasseOublie) {
+    formMotDePasseOublie.addEventListener('submit', async event => {
+        event.preventDefault();
+        afficherErreur('');
+
+        zoneConfirmation.textContent = '';
+        zoneConfirmation.classList.add('hidden');
+
+        const champCourriel =
+            formMotDePasseOublie.elements.namedItem('courriel');
+        const courriel = champCourriel.value.trim();
+
+        if (!champCourriel.checkValidity() || !courriel) {
+            afficherErreur('Entrez une adresse courriel valide.');
+            champCourriel.focus();
+            return;
+        }
+
+        patienter(formMotDePasseOublie, true);
+
+        try {
+            await api('/auth/mot-de-passe-oublie', {
+                method: 'POST',
+                body: { courriel }
+            });
+
+            zoneConfirmation.textContent =
+                'Si un compte correspond à cette adresse, vous recevrez les instructions de réinitialisation.';
+            zoneConfirmation.classList.remove('hidden');
+            formMotDePasseOublie.reset();
+        } catch (erreur) {
+            afficherErreur(erreur.message || 'Une erreur est survenue. Réessayez.');
+        } finally {
+            patienter(formMotDePasseOublie, false);
+        }
+    });
+}
+
