@@ -60,7 +60,7 @@ app.use('/api/ressources', require('./routes/ressources'));
 app.use('/api/discussions', require('./routes/discussions'));
 app.use('/api/favoris', require('./routes/favoris'));
 app.use('/api/notifications', require('./routes/notifications'));
-// app.use('/api/tableau-de-bord', require('./routes/tableau-de-bord'));
+app.use('/api/tableau-de-bord', require('./routes/tableau-de-bord'));
 
 // Route d'API inconnue
 app.use('/api', (req, res) => res.status(404).json({ erreur: 'Route introuvable' }));

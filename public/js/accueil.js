@@ -1,5 +1,10 @@
 'use strict';
 
+// =============================================================
+// StudyMate – tableau de bord de la page Accueil (tâche 10)
+// Données : GET /api/tableau-de-bord (server/routes/tableau-de-bord.js)
+// =============================================================
+
 const elements = {
   prenom: document.getElementById('prenom-utilisateur'),
   chargement: document.getElementById('chargement'),
@@ -33,7 +38,7 @@ async function chargerTableauDeBord() {
       throw new Error('La fonction api() est introuvable. Vérifie le chargement de js/api.js.');
     }
 
-    const reponse = await api('/api/tableau-de-bord');
+    const reponse = await api('/tableau-de-bord');   // api() ajoute déjà « /api »
 
     // Accepte une réponse directe ou enveloppée dans { data: ... }.
     const donnees = reponse?.data ?? reponse?.tableauDeBord ?? reponse;
@@ -100,7 +105,7 @@ function afficherRessources(ressources) {
 
     const lien = document.createElement('a');
     lien.textContent = ressource.titre || 'Ressource sans titre';
-    lien.href = `ressource.html?id=${encodeURIComponent(ressource.id ?? '')}`;
+    lien.href = `/ressources.html?cours=${encodeURIComponent(ressource.coursId ?? '')}`;   // la page Ressources, sur le bon cours
 
     const details = document.createElement('span');
     details.className = 'details';
@@ -122,7 +127,7 @@ function afficherDiscussions(discussions) {
 
     const lien = document.createElement('a');
     lien.textContent = discussion.titre || 'Discussion sans titre';
-    lien.href = `discussion.html?id=${encodeURIComponent(discussion.id ?? '')}`;
+    lien.href = `/discussion.html?id=${encodeURIComponent(discussion.id ?? '')}`;
 
     const nombreReponses = Number(discussion.nombreReponses ?? 0);
     const details = document.createElement('span');
