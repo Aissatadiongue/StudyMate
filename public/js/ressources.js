@@ -11,6 +11,8 @@ const message = document.getElementById('message-ressource');
 
 const ICONE_LIKE = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
 const ICONE_COMMENTAIRE = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+const ICONE_FAVORI = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+const ICONE_FAVORI_VIDE = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
 const ICONE_FICHIER = '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg>';
 const ICONE_LIEN = '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 
@@ -44,6 +46,8 @@ function carte(r) {
                         aria-pressed="${r.jaime}" title="J'aime">${ICONE_LIKE}<span>${r.nbLikes}</span></button>
                 <button type="button" class="btn-commentaires flex items-center gap-1 rounded-md px-2 py-1 text-slate-500 hover:bg-slate-100"
                         aria-expanded="false" title="Commentaires">${ICONE_COMMENTAIRE}<span>${r.nbCommentaires}</span></button>
+                <button type="button" class="btn-favori flex items-center gap-1 rounded-md px-2 py-1 text-slate-500 hover:bg-slate-100 ${r.favori ? 'text-amber-500' : ''}"
+                        aria-pressed="${r.favori}" title="Ajouter à mes favoris">${r.favori ? ICONE_FAVORI : ICONE_FAVORI_VIDE}<span class="sr-only">Favori</span></button>
                 ${r.estAuteur ? '<button type="button" class="btn-supprimer ml-auto text-xs text-red-600 hover:underline">Supprimer</button>' : ''}
             </div>
 
@@ -85,6 +89,19 @@ function brancherCarte(element) {
             bouton.querySelector('span').textContent = nbLikes;
             bouton.classList.toggle('text-primaire', jaime);
             bouton.setAttribute('aria-pressed', jaime);
+        } catch (erreur) {
+            alert(erreur.message);
+        }
+    });
+
+    element.querySelector('.btn-favori').addEventListener('click', async event => {
+        const bouton = event.currentTarget;
+        try {
+            const { favori } = await api(`/favoris/ressources/${id}`, { method: 'POST' });
+            bouton.classList.toggle('text-amber-500', favori);
+            bouton.setAttribute('aria-pressed', favori);
+            bouton.title = favori ? 'Retirer de mes favoris' : 'Ajouter à mes favoris';
+            bouton.querySelector('svg').setAttribute('fill', favori ? 'currentColor' : 'none');
         } catch (erreur) {
             alert(erreur.message);
         }

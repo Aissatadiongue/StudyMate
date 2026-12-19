@@ -54,6 +54,45 @@
         @apply inline-block rounded-md bg-primaire-clair px-2 py-0.5 text-xs font-medium text-primaire;
     }
 
+    /* Listes des pages Mes favoris et Notifications (tâche 12) :
+       les éléments sont créés par public/js/favoris.js et notifications.js */
+    .liste-favoris,
+    .liste-notifications {
+        @apply mt-4 grid max-w-3xl gap-3;
+    }
+    .carte-favori,
+    .notification {
+        @apply flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-slate-200 bg-white p-4 shadow-sm;
+    }
+    .carte-favori h2,
+    .notification h2 {
+        @apply w-full font-semibold;
+    }
+    .carte-favori p,
+    .notification p {
+        @apply w-full text-sm text-slate-600;
+    }
+    .carte-favori p:first-of-type {
+        @apply text-xs font-medium text-primaire;
+    }
+    .notification time {
+        @apply text-xs text-slate-400;
+    }
+    .carte-favori a,
+    .notification a {
+        @apply text-sm font-medium text-primaire hover:underline;
+    }
+    .carte-favori button,
+    .notification button {
+        @apply text-sm text-slate-500 hover:text-slate-800 hover:underline disabled:opacity-50;
+    }
+    .notification-non-lue {
+        @apply border-l-4 border-l-primaire bg-primaire-clair/40;
+    }
+    .notification-lue h2 {
+        @apply font-medium text-slate-600;
+    }
+
     /* Mise en page des pages connectées : en-tête, menu à gauche, contenu */
     .page-connectee {
         display: grid;

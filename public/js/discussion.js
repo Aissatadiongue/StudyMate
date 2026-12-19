@@ -29,6 +29,13 @@ function afficherSuivi() {
     $('btn-suivre').classList.toggle('border-primaire', discussion.suivie);
 }
 
+function afficherFavori() {
+    $('texte-favori').textContent = discussion.favori ? 'Dans mes favoris' : 'Favori';
+    $('btn-favori').setAttribute('aria-pressed', discussion.favori);
+    $('btn-favori').classList.toggle('text-amber-500', discussion.favori);
+    $('btn-favori').querySelector('svg').setAttribute('fill', discussion.favori ? 'currentColor' : 'none');
+}
+
 // Réponse de l'assistant : badge « Assistant » et rappel de vérifier.
 // Le texte est d'abord échappé, puis seuls les liens internes de StudyMate
 // (discussion ou ressource, avec un numéro) deviennent cliquables.
@@ -109,6 +116,7 @@ function afficher() {
     $('contenu').textContent = d.contenu;   // textContent : le texte n'est jamais lu comme du HTML
     afficherLike();
     afficherSuivi();
+    afficherFavori();
     afficherAssistant();
 
     $('nb-reponses').textContent = d.reponses.length;
@@ -160,6 +168,17 @@ $('btn-suivre').addEventListener('click', async () => {
         const { suivie } = await api(`/discussions/${encodeURIComponent(discussion.id)}/suivre`, { method: 'POST' });
         discussion.suivie = suivie;
         afficherSuivi();
+    } catch (erreur) {
+        alert(erreur.message);
+    }
+});
+
+/* ---------- Favori ---------- */
+$('btn-favori').addEventListener('click', async () => {
+    try {
+        const { favori } = await api(`/favoris/discussions/${encodeURIComponent(discussion.id)}`, { method: 'POST' });
+        discussion.favori = favori;
+        afficherFavori();
     } catch (erreur) {
         alert(erreur.message);
     }

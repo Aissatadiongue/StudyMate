@@ -5,6 +5,7 @@
 //                     aussi dans les intérêts et les compétences (« IA », « Python »…)
 //   GET  /:id         profil d'un étudiant + intérêts et compétences ("moi" = le sien)
 //   PUT  /moi         modifier son profil
+//   PATCH /moi        modifier seulement quelques champs (page Paramètres, tâche 12)
 //   POST /moi/photo   changer sa photo de profil
 //
 // Toutes les routes demandent d'être connecté.
@@ -230,6 +231,34 @@ router.put('/moi', async (req, res) => {
         client.release();
     }
 
+    res.json({ enregistre: true });
+});
+
+/* ---------- PATCH /moi : modifier seulement les champs envoyés ---------- */
+// Utilisé par la page Paramètres : les autres champs (intérêts, compétences…) ne bougent pas.
+const CHAMPS_MODIFIABLES = {
+    prenom: { colonne: 'prenom', max: 50, libelle: 'Prénom', obligatoire: true },
+    nom: { colonne: 'nom', max: 50, libelle: 'Nom', obligatoire: true },
+    programme: { colonne: 'programme', max: 100, libelle: 'Programme' },
+    niveauEtudes: { colonne: 'niveau_etudes', max: 50, libelle: 'Niveau d\'études' },
+    presentation: { colonne: 'presentation', max: 1000, libelle: 'Présentation' }
+};
+
+router.patch('/moi', async (req, res) => {
+    const corps = req.body || {};
+    const colonnes = [];
+    const valeurs = [];
+    for (const [cle, champ] of Object.entries(CHAMPS_MODIFIABLES)) {
+        if (!(cle in corps)) continue;
+        const valeur = texteOptionnel(corps[cle], champ.max, champ.libelle);
+        if (champ.obligatoire && !valeur) throw erreurClient(`${champ.libelle} obligatoire`);
+        valeurs.push(valeur);
+        // Noms de colonnes fixes (tableau ci-dessus), jamais venant de la requête
+        colonnes.push(`${champ.colonne} = $${valeurs.length}`);
+    }
+    if (!colonnes.length) throw erreurClient('Aucune modification');
+    valeurs.push(req.session.utilisateurId);
+    await db.query(`UPDATE utilisateurs SET ${colonnes.join(', ')} WHERE id = $${valeurs.length}`, valeurs);
     res.json({ enregistre: true });
 });
 

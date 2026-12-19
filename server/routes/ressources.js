@@ -16,6 +16,7 @@ const path = require('path');
 const express = require('express');
 const db = require('../db');
 const connexionRequise = require('../middlewares/auth');
+const notifier = require('../notifications');
 const { uploadRessource } = require('../middlewares/upload');
 const { televerser, lienTemporaire, urlPublique, supprimer } = require('../supabase');
 
@@ -96,6 +97,7 @@ function versRessource(r, moi) {
         nbLikes: r.nb_likes,
         nbCommentaires: r.nb_commentaires,
         jaime: r.jaime,
+        favori: r.favori,
         estAuteur: String(r.auteur_id) === String(moi)
     };
 }
@@ -137,7 +139,8 @@ router.get('/', async (req, res) => {
                 a.id AS auteur_id, a.prenom AS auteur_prenom, a.nom AS auteur_nom, a.photo AS auteur_photo,
                 (SELECT count(*)::int FROM ressource_likes l WHERE l.ressource_id = r.id) AS nb_likes,
                 (SELECT count(*)::int FROM ressource_commentaires m WHERE m.ressource_id = r.id) AS nb_commentaires,
-                EXISTS (SELECT 1 FROM ressource_likes l WHERE l.ressource_id = r.id AND l.utilisateur_id = $1) AS jaime
+                EXISTS (SELECT 1 FROM ressource_likes l WHERE l.ressource_id = r.id AND l.utilisateur_id = $1) AS jaime,
+                EXISTS (SELECT 1 FROM favoris_ressources f WHERE f.ressource_id = r.id AND f.utilisateur_id = $1) AS favori
          FROM ressources r
          JOIN cours c ON c.id = r.cours_id
          JOIN utilisateurs a ON a.id = r.auteur_id
@@ -249,6 +252,7 @@ router.post('/:id/commentaires', async (req, res) => {
             'INSERT INTO ressource_commentaires (contenu, ressource_id, auteur_id) VALUES ($1, $2, $3) RETURNING id',
             [contenu, id, req.session.utilisateurId]
         );
+        await notifier.nouveauCommentaire(id, req.session.utilisateurId);
         res.status(201).json({ id: rows[0].id });
     } catch (erreur) {
         if (erreur.code === '23503') throw erreurClient('Ressource introuvable', 404);

@@ -6,24 +6,30 @@ if (contenu) {
     message.className = 'mb-4 text-sm';
 
     const formulaire = document.createElement('form');
-    formulaire.className = 'carte grid gap-4';
+    formulaire.className = 'carte grid max-w-xl gap-4 p-6';
     formulaire.noValidate = true;
 
     formulaire.innerHTML = `
         <div>
-            <label for="param-nom">Nom</label>
-            <input id="param-nom" name="nom" type="text"
-                   class="champ" maxlength="100" autocomplete="name">
+            <label for="param-prenom" class="etiquette">Prénom</label>
+            <input id="param-prenom" name="prenom" type="text"
+                   class="champ" maxlength="50" autocomplete="given-name">
         </div>
 
         <div>
-            <label for="param-programme">Programme</label>
+            <label for="param-nom" class="etiquette">Nom</label>
+            <input id="param-nom" name="nom" type="text"
+                   class="champ" maxlength="50" autocomplete="family-name">
+        </div>
+
+        <div>
+            <label for="param-programme" class="etiquette">Programme</label>
             <input id="param-programme" name="programme" type="text"
                    class="champ" maxlength="100">
         </div>
 
         <div>
-            <label for="param-niveau">Niveau d’études</label>
+            <label for="param-niveau" class="etiquette">Niveau d’études</label>
             <select id="param-niveau" name="niveau" class="champ">
                 <option value="">Choisir un niveau</option>
                 <option value="Baccalauréat">Baccalauréat</option>
@@ -34,17 +40,12 @@ if (contenu) {
         </div>
 
         <div>
-            <label for="param-bio">Présentation</label>
+            <label for="param-bio" class="etiquette">Présentation</label>
             <textarea id="param-bio" name="bio" class="champ"
-                      rows="4" maxlength="500"></textarea>
+                      rows="4" maxlength="1000"></textarea>
         </div>
 
-        <label>
-            <input name="notifications" type="checkbox">
-            Recevoir des notifications
-        </label>
-
-        <button class="bouton" type="submit">Enregistrer les modifications</button>
+        <button class="btn btn-primaire justify-self-start" type="submit">Enregistrer les modifications</button>
     `;
 
     contenu.append(message, formulaire);
@@ -57,15 +58,13 @@ if (contenu) {
         message.textContent = 'Chargement des paramètres…';
 
         try {
-            const reponse = await api('/utilisateur/profil');
-            const profil = reponse.profil ?? reponse.data ?? reponse;
+            const profil = await api('/utilisateurs/moi');
 
+            formulaire.elements.prenom.value = profil.prenom ?? '';
             formulaire.elements.nom.value = profil.nom ?? '';
             formulaire.elements.programme.value = profil.programme ?? '';
-            formulaire.elements.niveau.value = profil.niveau ?? '';
-            formulaire.elements.bio.value = profil.bio ?? '';
-            formulaire.elements.notifications.checked =
-                profil.notifications ?? true;
+            formulaire.elements.niveau.value = profil.niveauEtudes ?? '';
+            formulaire.elements.bio.value = profil.presentation ?? '';
 
             message.textContent = '';
         } catch (erreur) {
@@ -78,17 +77,18 @@ if (contenu) {
         event.preventDefault();
         message.textContent = '';
 
+        // Noms attendus par le serveur (PATCH /api/utilisateurs/moi)
         const donnees = {
+            prenom: formulaire.elements.prenom.value.trim(),
             nom: formulaire.elements.nom.value.trim(),
             programme: formulaire.elements.programme.value.trim(),
-            niveau: formulaire.elements.niveau.value,
-            bio: formulaire.elements.bio.value.trim(),
-            notifications: formulaire.elements.notifications.checked
+            niveauEtudes: formulaire.elements.niveau.value,
+            presentation: formulaire.elements.bio.value.trim()
         };
 
-        if (!donnees.nom) {
-            message.textContent = 'Veuillez saisir votre nom.';
-            formulaire.elements.nom.focus();
+        if (!donnees.prenom || !donnees.nom) {
+            message.textContent = 'Veuillez saisir votre prénom et votre nom.';
+            formulaire.elements[donnees.prenom ? 'nom' : 'prenom'].focus();
             return;
         }
 
@@ -97,11 +97,8 @@ if (contenu) {
         bouton.textContent = 'Enregistrement…';
 
         try {
-            await api('/utilisateur/profil', {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(donnees)
-            });
+            // api() transforme lui-même l'objet en JSON : pas de JSON.stringify ici
+            await api('/utilisateurs/moi', { method: 'PATCH', body: donnees });
 
             message.textContent = 'Vos paramètres ont été enregistrés.';
         } catch (erreur) {

@@ -19,6 +19,7 @@ const db = require('../db');
 const connexionRequise = require('../middlewares/auth');
 const { urlPublique } = require('../supabase');
 const assistant = require('../assistant');
+const notifier = require('../notifications');
 
 const router = express.Router();
 router.use(connexionRequise);
@@ -184,7 +185,8 @@ router.get('/:id', async (req, res) => {
                 c.id AS cours_id, c.nom AS cours_nom, ${COLONNES_AUTEUR},
                 (SELECT count(*)::int FROM discussion_likes l WHERE l.discussion_id = d.id) AS nb_likes,
                 EXISTS (SELECT 1 FROM discussion_likes l WHERE l.discussion_id = d.id AND l.utilisateur_id = $2) AS jaime,
-                EXISTS (SELECT 1 FROM discussion_abonnements s WHERE s.discussion_id = d.id AND s.utilisateur_id = $2) AS suivie
+                EXISTS (SELECT 1 FROM discussion_abonnements s WHERE s.discussion_id = d.id AND s.utilisateur_id = $2) AS suivie,
+                EXISTS (SELECT 1 FROM favoris_discussions f WHERE f.discussion_id = d.id AND f.utilisateur_id = $2) AS favori
          FROM discussions d
          JOIN utilisateurs a ON a.id = d.auteur_id
          LEFT JOIN cours c ON c.id = d.cours_id
@@ -216,6 +218,7 @@ router.get('/:id', async (req, res) => {
         nbLikes: d.nb_likes,
         jaime: d.jaime,
         suivie: d.suivie,
+        favori: d.favori,
         estAuteur: String(d.auteur_id) === String(moi),
         assistant: {
             disponible: assistant.disponible(),
@@ -244,6 +247,8 @@ router.post('/:id/reponses', async (req, res) => {
         );
         // Celui qui répond suit la discussion, pour voir la suite
         await suivre(req.session.utilisateurId, id);
+        // Ceux qui suivent la discussion reçoivent une notification
+        await notifier.nouvelleReponse(id, req.session.utilisateurId);
         res.status(201).json({ id: rows[0].id });
     } catch (erreur) {
         if (erreur.code === '23503') throw erreurClient('Discussion introuvable', 404);
@@ -328,6 +333,7 @@ router.post('/:id/assistant', async (req, res) => {
         [texte.slice(0, 5000), id, moi]
     );
     await suivre(moi, id);
+    await notifier.nouvelleReponse(id, moi, true);
     res.status(201).json({ id: cree[0].id });
 });
 

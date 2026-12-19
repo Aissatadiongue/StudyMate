@@ -1,5 +1,5 @@
 // =============================================================
-// StudyMate – pages Connexion et Inscription (tâche 5)
+// StudyMate – pages Connexion, Inscription et Mot de passe oublié (tâches 5 et 12)
 // Le même fichier sert aux deux pages : il agit selon le formulaire présent.
 // =============================================================
 
@@ -119,23 +119,12 @@ if (formMotDePasseOublie) {
             return;
         }
 
-        patienter(formMotDePasseOublie, true);
-
-        try {
-            await api('/auth/mot-de-passe-oublie', {
-                method: 'POST',
-                body: { courriel }
-            });
-
-            zoneConfirmation.textContent =
-                'Si un compte correspond à cette adresse, vous recevrez les instructions de réinitialisation.';
-            zoneConfirmation.classList.remove('hidden');
-            formMotDePasseOublie.reset();
-        } catch (erreur) {
-            afficherErreur(erreur.message || 'Une erreur est survenue. Réessayez.');
-        } finally {
-            patienter(formMotDePasseOublie, false);
-        }
+        // StudyMate n'envoie pas encore de courriels : on le dit clairement
+        // au lieu de promettre des instructions qui n'arriveraient jamais.
+        zoneConfirmation.textContent =
+            'La réinitialisation par courriel n’est pas encore disponible. '
+            + 'Pour retrouver l’accès à votre compte, contactez l’équipe StudyMate en indiquant l’adresse ' + courriel + '.';
+        zoneConfirmation.classList.remove('hidden');
     });
 }
 
