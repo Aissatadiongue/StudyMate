@@ -127,8 +127,11 @@ CREATE TABLE IF NOT EXISTS reponses (
     discussion_id BIGINT  NOT NULL REFERENCES discussions(id)  ON DELETE CASCADE,
     auteur_id     BIGINT  NOT NULL REFERENCES utilisateurs(id) ON DELETE CASCADE,
     acceptee      BOOLEAN NOT NULL DEFAULT false,
+    est_ia        BOOLEAN NOT NULL DEFAULT false,   -- réponse de l'assistant IA (auteur = qui l'a demandée)
     date_creation TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Bases créées avant l'assistant IA (tâche 11)
+ALTER TABLE reponses ADD COLUMN IF NOT EXISTS est_ia BOOLEAN NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS discussion_likes (
     utilisateur_id BIGINT NOT NULL REFERENCES utilisateurs(id) ON DELETE CASCADE,

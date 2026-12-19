@@ -10,6 +10,7 @@ Plateforme d'entraide académique pour les étudiants : partager des ressources 
 - **Back** : [Node.js](https://nodejs.org) + [Express](https://expressjs.com) 5, dans `server/`
 - **Base de données** : PostgreSQL sur [Supabase](https://supabase.com), voir [docs/schema-bdd.md](docs/schema-bdd.md)
 - **Fichiers** (PDF, photos) : Supabase Storage
+- **Assistant d'entraide** : recherche plein texte de PostgreSQL dans StudyMate (gratuit), voir [Assistant](#assistant-dentraide)
 
 ## Installation (une seule fois)
 
@@ -70,6 +71,7 @@ server/                  back
 ├── server.js            point d'entrée
 ├── db.js                connexion PostgreSQL (Supabase)
 ├── supabase.js          envoi et téléchargement de fichiers (Supabase Storage)
+├── assistant.js         assistant d'entraide (recherche dans StudyMate)
 ├── database/            schema.sql, seed.sql, init.js
 ├── middlewares/         auth.js (connexion requise), upload.js (fichiers)
 └── routes/              une route par fonctionnalité (/api/...)
@@ -83,6 +85,16 @@ docs/                    documentation (schéma de la base, plan de travail)
 3. Dans `server/server.js`, décommenter la ligne `app.use('/api/...', require('./routes/...'))` correspondante.
 4. Coder la page dans `public/` et son JavaScript dans `public/js/`.
 5. Tester (`npm run dev`), puis `git add`, `git commit` et `git push` sur `main`.
+
+## Assistant d'entraide
+
+Sur une discussion de catégorie **Question**, le bouton **« Demander à l'assistant »** ajoute une réponse automatique. Elle apparaît avec un badge **Assistant**, après les réponses des étudiants, et ne peut pas être « acceptée ».
+
+- **Fonctionnement** (`server/assistant.js`) : l'assistant cherche dans StudyMate les **discussions résolues** et les **ressources** qui ressemblent à la question (recherche plein texte en français de PostgreSQL, celles du même cours d'abord), et les propose avec des liens. Les mots trop courants (« les », « comment »…) sont ignorés. S'il ne trouve rien, il le dit et n'enregistre rien.
+- **Limite** : 5 questions à l'assistant par étudiant et par jour, et une seule réponse de l'assistant par question.
+- Gratuit et sans clé : il ne dépend d'aucun service extérieur.
+
+**Changement par rapport au plan de travail.** Le plan prévoyait que l'API Claude (Anthropic) réponde aux questions. Cette API est payante et ne propose pas d'offre gratuite : nous n'avions pas la possibilité de l'utiliser dans le cadre du cours. Faute de temps en fin de session, nous avons donc choisi un assistant gratuit qui s'appuie sur le contenu déjà partagé dans StudyMate. Le reste du fonctionnement prévu est conservé : bouton, badge, limite par jour.
 
 ## Sécurité
 

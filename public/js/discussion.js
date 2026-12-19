@@ -1,6 +1,6 @@
 // =============================================================
 // StudyMate – page d'une discussion : question, réponses, « J'aime »,
-// « Suivre » et réponse acceptée (tâche 9). Adresse : discussion.html?id=12
+// « Suivre » et réponse acceptée (tâche 9), assistant IA (tâche 11). Adresse : discussion.html?id=12
 // =============================================================
 
 const idDiscussion = new URLSearchParams(location.search).get('id');
@@ -29,7 +29,51 @@ function afficherSuivi() {
     $('btn-suivre').classList.toggle('border-primaire', discussion.suivie);
 }
 
+// Réponse de l'assistant : badge « Assistant » et rappel de vérifier.
+// Le texte est d'abord échappé, puis seuls les liens internes de StudyMate
+// (discussion ou ressource, avec un numéro) deviennent cliquables.
+function texteAssistant(contenu) {
+    return echapper(contenu).replace(/\/discussion\.html\?id=\d+|\/api\/ressources\/\d+\/telecharger/g, lien =>
+        `<a href="${lien}" class="font-medium text-primaire hover:underline"${lien.startsWith('/api/') ? ' target="_blank" rel="noopener"' : ''}>`
+        + `${lien.startsWith('/api/') ? 'Ouvrir la ressource' : 'Voir la discussion'}</a>`);
+}
+
+function carteReponseIa(r) {
+    return `
+        <li class="carte border-violet-200 bg-violet-50/40">
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-violet-600 text-xs font-semibold text-white" aria-hidden="true">✨</span>
+                <p class="text-sm">
+                    <span class="font-semibold">Assistant StudyMate</span>
+                    <span class="text-slate-500">${echapper(`demandé par ${r.auteur.prenom} · ${ilYa(r.dateCreation)}`)}</span>
+                </p>
+                <span class="rounded-md bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-700">Assistant</span>
+            </div>
+            <p class="mt-2 text-sm whitespace-pre-line text-slate-700">${texteAssistant(r.contenu)}</p>
+            <p class="mt-2 text-xs text-slate-500">Réponse automatique de l'assistant : elle peut se tromper, vérifiez-la avec les autres étudiants.</p>
+        </li>`;
+}
+
+function afficherAssistant() {
+    const d = discussion;
+    const dejaRepondu = d.reponses.some(r => r.estIa);
+    $('zone-assistant').classList.toggle('hidden', d.categorie.valeur !== 'question' || dejaRepondu);
+    const bouton = $('btn-assistant');
+    if (!d.assistant.disponible) {
+        bouton.disabled = true;
+        bouton.textContent = 'Assistant indisponible';
+        $('info-assistant').textContent = '';
+    } else {
+        bouton.disabled = d.assistant.restantes === 0;
+        bouton.textContent = '✨ Demander à l\'assistant';
+        $('info-assistant').textContent = d.assistant.restantes === 0
+            ? 'Limite du jour atteinte. Revenez demain !'
+            : `Cherche dans StudyMate des discussions résolues et des ressources semblables · ${d.assistant.restantes} question${d.assistant.restantes > 1 ? 's' : ''} restante${d.assistant.restantes > 1 ? 's' : ''} aujourd'hui`;
+    }
+}
+
 function carteReponse(r) {
+    if (r.estIa) return carteReponseIa(r);
     // L'auteur de la discussion accepte la réponse d'un autre étudiant (pas la sienne)
     const peutAccepter = discussion.estAuteur && !r.acceptee && !r.estMoi;
     return `
@@ -65,6 +109,7 @@ function afficher() {
     $('contenu').textContent = d.contenu;   // textContent : le texte n'est jamais lu comme du HTML
     afficherLike();
     afficherSuivi();
+    afficherAssistant();
 
     $('nb-reponses').textContent = d.reponses.length;
     $('reponses').innerHTML = d.reponses.length
@@ -117,6 +162,23 @@ $('btn-suivre').addEventListener('click', async () => {
         afficherSuivi();
     } catch (erreur) {
         alert(erreur.message);
+    }
+});
+
+/* ---------- Assistant IA ---------- */
+$('btn-assistant').addEventListener('click', async () => {
+    const bouton = $('btn-assistant');
+    bouton.disabled = true;
+    bouton.textContent = 'L\'assistant cherche…';
+    $('erreur-assistant').classList.add('hidden');
+    try {
+        await api(`/discussions/${encodeURIComponent(discussion.id)}/assistant`, { method: 'POST' });
+        await charger();
+        $('reponses').lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (erreur) {
+        $('erreur-assistant').textContent = erreur.message;
+        $('erreur-assistant').classList.remove('hidden');
+        afficherAssistant();
     }
 });
 

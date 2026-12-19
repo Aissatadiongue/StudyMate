@@ -8,6 +8,7 @@
 //   POST /:id/reponses            répondre
 //   POST /:id/like                aimer / ne plus aimer
 //   POST /:id/suivre              suivre / ne plus suivre (être notifié des nouvelles réponses)
+//   POST /:id/assistant           réponse de l'assistant (recherche dans StudyMate ; questions seulement, limite par jour)
 //   PUT  /:id/reponses/:rid/acceptee   accepter une réponse (auteur de la discussion
 //                                      seulement) : la discussion devient « résolue »
 //
@@ -17,6 +18,7 @@ const express = require('express');
 const db = require('../db');
 const connexionRequise = require('../middlewares/auth');
 const { urlPublique } = require('../supabase');
+const assistant = require('../assistant');
 
 const router = express.Router();
 router.use(connexionRequise);
@@ -28,6 +30,18 @@ const CATEGORIES = {
     autre: 'Autre'
 };
 const MAX_RESULTATS = 50;
+const QUESTIONS_IA_PAR_JOUR = 5;
+
+// Nombre de réponses de l'assistant demandées aujourd'hui par un étudiant (heure du Québec)
+async function questionsIaRestantes(utilisateurId) {
+    const { rows } = await db.query(
+        `SELECT count(*)::int AS n FROM reponses
+         WHERE est_ia AND auteur_id = $1
+           AND (date_creation AT TIME ZONE 'America/Toronto')::date = (now() AT TIME ZONE 'America/Toronto')::date`,
+        [utilisateurId]
+    );
+    return Math.max(0, QUESTIONS_IA_PAR_JOUR - rows[0].n);
+}
 
 function erreurClient(message, status = 400) {
     const erreur = new Error(message);
@@ -180,12 +194,13 @@ router.get('/:id', async (req, res) => {
     const d = rows[0];
     if (!d) throw erreurClient('Discussion introuvable', 404);
 
-    // Réponses : la réponse acceptée en premier, puis dans l'ordre d'arrivée
+    // Réponses : la réponse acceptée en premier, puis celles des étudiants,
+    // puis celle de l'assistant IA (toujours après les étudiants)
     const { rows: reponses } = await db.query(
-        `SELECT r.id, r.contenu, r.acceptee, r.date_creation, ${COLONNES_AUTEUR}
+        `SELECT r.id, r.contenu, r.acceptee, r.est_ia, r.date_creation, ${COLONNES_AUTEUR}
          FROM reponses r JOIN utilisateurs a ON a.id = r.auteur_id
          WHERE r.discussion_id = $1
-         ORDER BY r.acceptee DESC, r.date_creation`,
+         ORDER BY r.acceptee DESC, r.est_ia, r.date_creation`,
         [id]
     );
 
@@ -202,12 +217,17 @@ router.get('/:id', async (req, res) => {
         jaime: d.jaime,
         suivie: d.suivie,
         estAuteur: String(d.auteur_id) === String(moi),
+        assistant: {
+            disponible: assistant.disponible(),
+            restantes: await questionsIaRestantes(moi)
+        },
         reponses: reponses.map(r => ({
             id: r.id,
             contenu: r.contenu,
             acceptee: r.acceptee,
+            estIa: r.est_ia,
             dateCreation: r.date_creation,
-            auteur: auteur(r),
+            auteur: auteur(r),   // pour une réponse IA : l'étudiant qui l'a demandée
             estMoi: String(r.auteur_id) === String(moi)
         }))
     });
@@ -266,6 +286,51 @@ router.post('/:id/suivre', async (req, res) => {
     res.json({ suivie: retire.rowCount === 0 });
 });
 
+/* ---------- POST /:id/assistant : réponse de l'assistant ---------- */
+router.post('/:id/assistant', async (req, res) => {
+    const id = idValide(req.params.id);
+    const moi = req.session.utilisateurId;
+
+    if (!assistant.disponible()) throw erreurClient('Assistant indisponible', 503);
+
+    const { rows } = await db.query(
+        `SELECT d.titre, d.contenu, d.categorie, d.cours_id,
+                EXISTS (SELECT 1 FROM reponses r WHERE r.discussion_id = d.id AND r.est_ia) AS deja
+         FROM discussions d
+         WHERE d.id = $1`,
+        [id]
+    );
+    const d = rows[0];
+    if (!d) throw erreurClient('Discussion introuvable', 404);
+    if (d.categorie !== 'question') throw erreurClient('L\'assistant répond seulement aux questions');
+    if (d.deja) throw erreurClient('L\'assistant a déjà répondu à cette question', 409);
+    if (await questionsIaRestantes(moi) === 0) {
+        throw erreurClient(`Limite atteinte : ${QUESTIONS_IA_PAR_JOUR} questions à l'assistant par jour. Revenez demain !`, 429);
+    }
+
+    let texte;
+    try {
+        texte = await assistant.repondre({
+            discussionId: id, titre: d.titre, contenu: d.contenu, coursId: d.cours_id
+        });
+    } catch (erreur) {
+        console.error('Assistant :', erreur.message);   // le détail reste dans le terminal du serveur
+        throw erreurClient('Assistant indisponible pour le moment. Réessayez plus tard.', 503);
+    }
+    // Rien de semblable trouvé : on n'enregistre rien et la question ne compte pas dans la limite
+    if (!texte) {
+        throw erreurClient('L\'assistant n\'a rien trouvé de semblable dans StudyMate pour l\'instant. '
+            + 'Les autres étudiants peuvent vous répondre ci-dessous.', 404);
+    }
+
+    const { rows: cree } = await db.query(
+        'INSERT INTO reponses (contenu, discussion_id, auteur_id, est_ia) VALUES ($1, $2, $3, true) RETURNING id',
+        [texte.slice(0, 5000), id, moi]
+    );
+    await suivre(moi, id);
+    res.status(201).json({ id: cree[0].id });
+});
+
 /* ---------- PUT /:id/reponses/:rid/acceptee : accepter une réponse ---------- */
 router.put('/:id/reponses/:rid/acceptee', async (req, res) => {
     const id = idValide(req.params.id);
@@ -282,10 +347,14 @@ router.put('/:id/reponses/:rid/acceptee', async (req, res) => {
     try {
         await client.query('BEGIN');
         await client.query('UPDATE reponses SET acceptee = (id = $2) WHERE discussion_id = $1', [id, reponseId]);
-        const { rows: trouvee } = await client.query('SELECT auteur_id FROM reponses WHERE id = $1 AND discussion_id = $2', [reponseId, id]);
+        const { rows: trouvee } = await client.query('SELECT auteur_id, est_ia FROM reponses WHERE id = $1 AND discussion_id = $2', [reponseId, id]);
         if (!trouvee[0]) {
             await client.query('ROLLBACK');
             throw erreurClient('Réponse introuvable', 404);
+        }
+        if (trouvee[0].est_ia) {
+            await client.query('ROLLBACK');
+            throw erreurClient('La réponse de l\'assistant ne peut pas être acceptée', 403);
         }
         if (String(trouvee[0].auteur_id) === String(req.session.utilisateurId)) {
             await client.query('ROLLBACK');

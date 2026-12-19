@@ -156,7 +156,7 @@ erDiagram
 | 5. Liste des cours | `cours`, `departements` (+ nombre de ressources et de discussions par cours) |
 | 6. Ressources d'un cours | `ressources`, `ressource_likes`, `ressource_commentaires` |
 | 7. Entraide | `discussions` (onglets = `categorie`, « Mes cours » = filtre sur `cours_suivis`), `discussion_likes`, `reponses` |
-| 8. Détail d'une discussion | `discussions`, `reponses`, `discussion_abonnements` (bouton « Suivre ») |
+| 8. Détail d'une discussion | `discussions`, `reponses` (`est_ia` = réponse de l'assistant IA), `discussion_abonnements` (bouton « Suivre ») |
 | 9. Rechercher des étudiants | `utilisateurs` (filtres département, programme, niveau), `utilisateur_etiquettes` |
 | 10. Profil étudiant | `utilisateurs`, `utilisateur_etiquettes`, et ses `cours_suivis`, `ressources`, `discussions` |
 | 11. Publier une ressource | `ressources`, `cours` |
