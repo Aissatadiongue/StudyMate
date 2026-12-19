@@ -3,7 +3,19 @@
 // Le même fichier sert aux deux pages : il agit selon le formulaire présent.
 // =============================================================
 
-const PAGE_APRES_CONNEXION = '/accueil.html';
+// connexion.html?suite=/ressources.html : après la connexion (ou l'inscription),
+// on va directement à la page choisie (cartes de la page d'accueil).
+// Seulement une page de StudyMate : « /… » mais pas « //autre-site.com ».
+const suite = new URLSearchParams(location.search).get('suite') || '';
+const suiteValide = /^\/[\w\-./]*$/.test(suite) && !suite.startsWith('//');
+const PAGE_APRES_CONNEXION = suiteValide ? suite : '/accueil.html';
+
+// Le lien « S'inscrire » ↔ « Se connecter » garde la page choisie
+if (suiteValide) {
+    document.querySelectorAll('a[href="/inscription.html"], a[href="/connexion.html"]').forEach(lien => {
+        lien.href += '?suite=' + encodeURIComponent(suite);
+    });
+}
 
 const formConnexion = document.getElementById('form-connexion');
 const formInscription = document.getElementById('form-inscription');

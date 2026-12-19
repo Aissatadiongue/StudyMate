@@ -55,11 +55,12 @@
             </div>
         </section>
 
-        <!-- Les 4 fonctionnalités, en cartes qui chevauchent la bannière -->
+        <!-- Les 4 fonctionnalités, en cartes qui chevauchent la bannière.
+             Ce sont des liens (aux tests, les testeurs cliquaient dessus) : connexion, puis la page choisie. -->
         <section id="fonctionnalites" class="mx-auto -mt-20 max-w-6xl scroll-mt-6 px-4">
             <h2 class="sr-only">Fonctionnalités</h2>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <article class="carte p-6 shadow-lg">
+                <a href="/connexion.html?suite=/ressources.html" class="carte group block p-6 shadow-lg transition hover:-translate-y-1 hover:border-primaire hover:shadow-xl focus-visible:outline-2 focus-visible:outline-primaire">
                     <span class="grid h-11 w-11 place-items-center rounded-full bg-primaire-clair text-primaire">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/>
@@ -67,8 +68,9 @@
                     </span>
                     <h3 class="mt-4 font-semibold">Ressources académiques</h3>
                     <p class="mt-1 text-sm text-slate-500">Partagez et consultez des notes, exercices et résumés.</p>
-                </article>
-                <article class="carte p-6 shadow-lg">
+                    <span class="mt-3 inline-block text-sm font-medium text-primaire group-hover:underline">Se connecter pour y accéder →</span>
+                </a>
+                <a href="/connexion.html?suite=/entraide.html" class="carte group block p-6 shadow-lg transition hover:-translate-y-1 hover:border-primaire hover:shadow-xl focus-visible:outline-2 focus-visible:outline-primaire">
                     <span class="grid h-11 w-11 place-items-center rounded-full bg-emerald-50 text-emerald-600">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
@@ -76,8 +78,9 @@
                     </span>
                     <h3 class="mt-4 font-semibold">Entraide et discussions</h3>
                     <p class="mt-1 text-sm text-slate-500">Posez vos questions et obtenez l'aide des autres étudiants.</p>
-                </article>
-                <article class="carte p-6 shadow-lg">
+                    <span class="mt-3 inline-block text-sm font-medium text-primaire group-hover:underline">Se connecter pour y accéder →</span>
+                </a>
+                <a href="/connexion.html?suite=/profil.html" class="carte group block p-6 shadow-lg transition hover:-translate-y-1 hover:border-primaire hover:shadow-xl focus-visible:outline-2 focus-visible:outline-primaire">
                     <span class="grid h-11 w-11 place-items-center rounded-full bg-amber-50 text-amber-500">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
@@ -85,8 +88,9 @@
                     </span>
                     <h3 class="mt-4 font-semibold">Votre profil étudiant</h3>
                     <p class="mt-1 text-sm text-slate-500">Présentez votre programme, vos intérêts et vos compétences.</p>
-                </article>
-                <article class="carte p-6 shadow-lg">
+                    <span class="mt-3 inline-block text-sm font-medium text-primaire group-hover:underline">Se connecter pour y accéder →</span>
+                </a>
+                <a href="/connexion.html?suite=/etudiants.html" class="carte group block p-6 shadow-lg transition hover:-translate-y-1 hover:border-primaire hover:shadow-xl focus-visible:outline-2 focus-visible:outline-primaire">
                     <span class="grid h-11 w-11 place-items-center rounded-full bg-sky-50 text-sky-600">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
@@ -94,7 +98,8 @@
                     </span>
                     <h3 class="mt-4 font-semibold">Trouvez des étudiants</h3>
                     <p class="mt-1 text-sm text-slate-500">Rejoignez ceux qui suivent les mêmes cours que vous.</p>
-                </article>
+                    <span class="mt-3 inline-block text-sm font-medium text-primaire group-hover:underline">Se connecter pour y accéder →</span>
+                </a>
             </div>
         </section>
 
