@@ -1,0 +1,26 @@
+# =============================================================
+# StudyMate – mise en ligne sur Render (tâche 14)
+# Render lit ce fichier (New → Blueprint) et crée le service tout seul.
+# Les valeurs secrètes (sync: false) sont demandées à la création :
+# les copier depuis le .env, jamais dans ce fichier.
+# =============================================================
+services:
+  - type: web
+    name: studymate
+    runtime: node
+    plan: free
+    region: virginia          # même région que la base Supabase (us-east-1)
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/sante
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true   # Render crée une longue clé aléatoire
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

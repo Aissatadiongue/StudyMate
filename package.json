@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Plateforme d'entraide académique pour étudiants",
   "main": "server/server.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server/server.js",
     "dev": "concurrently -n serveur,css -c blue,magenta \"nodemon server/server.js --ignore public/\" \"npm run watch:css\"",

@@ -96,6 +96,16 @@ Sur une discussion de catégorie **Question**, le bouton **« Demander à l'assi
 
 **Changement par rapport au plan de travail.** Le plan prévoyait que l'API Claude (Anthropic) réponde aux questions. Cette API est payante et ne propose pas d'offre gratuite : nous n'avions pas la possibilité de l'utiliser dans le cadre du cours. Faute de temps en fin de session, nous avons donc choisi un assistant gratuit qui s'appuie sur le contenu déjà partagé dans StudyMate. Le reste du fonctionnement prévu est conservé : bouton, badge, limite par jour.
 
+## Mise en ligne (Render)
+
+Le fichier `render.yaml` décrit le service : Render l'installe et le lance tout seul.
+
+1. Sur https://render.com, se connecter avec GitHub, puis **New → Blueprint** et choisir le dépôt StudyMate.
+2. Render demande les 3 valeurs secrètes : `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (les mêmes que dans `.env`). `SESSION_SECRET` est créé automatiquement.
+3. **Apply** : après quelques minutes, le site est en ligne à l'adresse `https://studymate-….onrender.com`.
+
+Chaque `git push` sur `main` remet le site à jour automatiquement. Offre gratuite : le site s'endort après 15 minutes sans visite, et le premier chargement prend alors environ 30 secondes.
+
 ## Sécurité
 
 - Ne jamais publier `.env` (déjà dans `.gitignore`) ni la clé `service_role`.
