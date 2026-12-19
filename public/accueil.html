@@ -1,30 +1,348 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Accueil – StudyMate</title>
-    <link rel="stylesheet" href="/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accueil — StudyMate</title>
+
+  <style>
+    :root {
+      --bleu: #2457d6;
+      --bleu-clair: #edf3ff;
+      --texte: #20283a;
+      --texte-doux: #687386;
+      --fond: #f5f7fb;
+      --bordure: #e5e9f1;
+      --blanc: #fff;
+      --ombre: 0 8px 24px rgb(29 47 88 / 7%);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--texte);
+      background: var(--fond);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .barre-haut {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem clamp(1rem, 5vw, 4rem);
+      background: var(--blanc);
+      border-bottom: 1px solid var(--bordure);
+    }
+
+    .logo {
+      color: var(--bleu);
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .navigation {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .navigation a {
+      color: var(--texte-doux);
+      font-size: 0.95rem;
+      text-decoration: none;
+    }
+
+    .navigation a:hover,
+    .navigation a[aria-current="page"] {
+      color: var(--bleu);
+    }
+
+    main {
+      width: min(1100px, calc(100% - 2rem));
+      margin: 2rem auto 4rem;
+    }
+
+    .bienvenue {
+      margin-bottom: 1.5rem;
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      color: var(--blanc);
+      background: linear-gradient(120deg, #2457d6, #6385ed);
+      border-radius: 1.25rem;
+    }
+
+    .bienvenue h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+    }
+
+    .bienvenue p {
+      margin: 0;
+      color: #e8edff;
+    }
+
+    .section {
+      margin-top: 2rem;
+    }
+
+    .section-entete {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .grille-compteurs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .carte-compteur,
+    .carte-liste {
+      background: var(--blanc);
+      border: 1px solid var(--bordure);
+      border-radius: 1rem;
+      box-shadow: var(--ombre);
+    }
+
+    .carte-compteur {
+      display: block;
+      padding: 1.25rem;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .carte-compteur:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgb(29 47 88 / 11%);
+    }
+
+    .carte-compteur span {
+      display: block;
+      color: var(--texte-doux);
+      font-size: 0.9rem;
+    }
+
+    .carte-compteur strong {
+      display: block;
+      margin-top: 0.4rem;
+      color: var(--bleu);
+      font-size: 2rem;
+    }
+
+    .colonnes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .carte-liste {
+      padding: 1.25rem;
+    }
+
+    .liste {
+      display: grid;
+      gap: 0.75rem;
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .element-liste {
+      padding: 0.85rem;
+      background: #fafbfe;
+      border: 1px solid var(--bordure);
+      border-radius: 0.75rem;
+    }
+
+    .element-liste a {
+      color: var(--texte);
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .element-liste a:hover {
+      color: var(--bleu);
+      text-decoration: underline;
+    }
+
+    .details {
+      display: block;
+      margin-top: 0.3rem;
+      color: var(--texte-doux);
+      font-size: 0.88rem;
+    }
+
+    .message {
+      margin: 1rem 0;
+      padding: 1rem;
+      background: var(--bleu-clair);
+      border-radius: 0.75rem;
+    }
+
+    .message-erreur {
+      color: #8b1e2d;
+      background: #fff0f1;
+    }
+
+    .bouton {
+      padding: 0.65rem 0.9rem;
+      color: var(--blanc);
+      background: var(--bleu);
+      border: 0;
+      border-radius: 0.65rem;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .bouton:hover {
+      background: #1947ba;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 750px) {
+      .grille-compteurs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .colonnes {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 450px) {
+      .barre-haut {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .navigation {
+        gap: 0.75rem;
+      }
+    }
+  </style>
+
+  <script src="js/api.js" defer></script>
+  <script src="js/accueil.js" defer></script>
 </head>
-<body class="page-connectee">
-    <header id="entete"></header>
-    <nav id="menu-lateral"></nav>
 
-    <main class="contenu">
-        <!-- Bandeau de bienvenue (écran 2 de la maquette) -->
-        <section class="flex flex-wrap items-center gap-4 rounded-xl bg-gradient-to-r from-primaire-clair to-indigo-100 p-6">
-            <div>
-                <h1 class="text-2xl font-bold">Bonjour <span id="prenom"></span> 👋</h1>
-                <p class="text-sm text-slate-600">Voici un aperçu de votre activité sur StudyMate.</p>
+<body>
+  <header class="barre-haut">
+    <a class="logo" href="accueil.html">StudyMate</a>
+
+    <nav class="navigation" aria-label="Navigation principale">
+      <a href="accueil.html" aria-current="page">Accueil</a>
+      <a href="cours.html">Cours</a>
+      <a href="ressources.html">Ressources</a>
+      <a href="etudiants.html">Étudiants</a>
+      <a href="notifications.html">Notifications</a>
+      <a href="parametres.html">Paramètres</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="bienvenue" aria-labelledby="titre-bienvenue">
+      <h1 id="titre-bienvenue">
+        Bonjour<span id="prenom-utilisateur"></span> !
+      </h1>
+      <p>Retrouve ici un aperçu de ton activité sur StudyMate.</p>
+    </section>
+
+    <p id="chargement" class="message" role="status">
+      Chargement de ton tableau de bord…
+    </p>
+
+    <div id="erreur" class="message message-erreur" role="alert" hidden></div>
+
+    <button id="reessayer" class="bouton" type="button" hidden>
+      Réessayer
+    </button>
+
+    <div id="contenu-tableau" hidden>
+      <section class="section" aria-labelledby="titre-activite">
+        <div class="section-entete">
+          <h2 id="titre-activite">Mon activité</h2>
+        </div>
+
+        <div class="grille-compteurs">
+          <a class="carte-compteur" href="cours.html">
+            <span>Cours suivis</span>
+            <strong id="compteur-cours">0</strong>
+          </a>
+
+          <a class="carte-compteur" href="ressources.html">
+            <span>Ressources</span>
+            <strong id="compteur-ressources">0</strong>
+          </a>
+
+          <a class="carte-compteur" href="discussions.html">
+            <span>Discussions</span>
+            <strong id="compteur-discussions">0</strong>
+          </a>
+
+          <a class="carte-compteur" href="favoris.html">
+            <span>Favoris</span>
+            <strong id="compteur-favoris">0</strong>
+          </a>
+        </div>
+      </section>
+
+      <p id="message-sans-cours" class="message" hidden>
+        Tu ne suis encore aucun cours. Parcours les cours disponibles pour commencer.
+      </p>
+
+      <section class="section" aria-label="Activité récente">
+        <div class="colonnes">
+          <article class="carte-liste">
+            <div class="section-entete">
+              <h2>Ressources récentes</h2>
+              <a href="ressources.html">Tout voir</a>
             </div>
-            <a href="/publier.html" class="btn btn-primaire ml-auto">+ Publier une ressource</a>
-        </section>
 
-        <!-- Compteurs, ressources et discussions récentes : tableau de bord (tâche 10) -->
-    </main>
+            <p id="vide-ressources" class="details" hidden>
+              Aucune ressource récente à afficher.
+            </p>
+            <ul id="liste-ressources" class="liste"></ul>
+          </article>
 
-    <script src="/js/api.js"></script>
-    <script src="/js/layout.js"></script>
-    <script src="/js/accueil.js"></script>
+          <article class="carte-liste">
+            <div class="section-entete">
+              <h2>Discussions récentes</h2>
+              <a href="discussions.html">Tout voir</a>
+            </div>
+
+            <p id="vide-discussions" class="details" hidden>
+              Aucune discussion récente à afficher.
+            </p>
+            <ul id="liste-discussions" class="liste"></ul>
+          </article>
+        </div>
+      </section>
+
+      <p id="rappel-notifications" class="message" hidden>
+        Tu as <strong id="compteur-notifications">0</strong>
+        notification(s) non lue(s).
+        <a href="notifications.html">Les consulter</a>
+      </p>
+    </div>
+  </main>
 </body>
 </html>
